@@ -1,5 +1,11 @@
 # Changelog
 
+## 55.327 – Usunięty moduł Anomalie; wariant dla Greasy Fork
+- Usunięto moduł Anomalie (`src/features/anom.js`) wraz ze wszystkimi punktami zaczepienia: przycisk w pasku, kafelek pulpitu, okno przypinane, nazwy anomalii na mapie planet, ustawienia publikowane dla rozszerzenia. Klucze `ogc_anom_*` w localStorage zostają nieużywane (nic ich nie czyta).
+- Nowy tryb `npm run build:greasyfork` (`tools/greasyfork.mjs`): ten sam kod bez komentarzy i zbędnych białych znaków, bez zmiany nazw i logiki, zapisany do `dist/OGame-MultiTool.greasyfork.user.js`. Pełne źródło przekraczało limit Greasy Fork (2 097 152 znaków), wariant ma ok. 1,58 mln. Build kończy się błędem, jeśli limit zostanie przekroczony. Nagłówek `==UserScript==` (w tym adresy aktualizacji Greasy Fork) bez zmian.
+- `npm run release` dodaje wariant do wydania (workflow instaluje teraz zależności: `terser`).
+- Test `tests/greasyfork.test.mjs`: limit znaków, nagłówek, zachowane klucze storage / ID DOM / moduły, brak odwołań do modułu Anomalie.
+
 ## 55.326 – Zbierz / ekspedycje: wejście w inną zakładkę anuluje akcję
 - Kolejka Zbierz / ekspedycji (`ogc_gp_chain`) i wypełnianie floty (`ogc_fill_dispatch`) są czyszczone, gdy wczytana strona nie jest stroną floty. Wcześniej akcja czekała do godziny i wznawiała się po powrocie do floty, także po wejściu w np. Obronę.
 - Test regresji `tests/browser/regress-chain.mjs` (bez ruchu sieciowego); na stronie floty kolejka nadal działa.

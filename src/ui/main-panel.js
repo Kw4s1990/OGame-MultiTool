@@ -67,7 +67,6 @@
             { id: 'ogc-settings-btn',      c: '#8298af', on: isOpen(App.State.ui.settingsPopup) },
             { id: 'ogc-expe-btn-tb',       c: '#5b9dff', on: !!(document.getElementById('ogc-expe-popup') && document.getElementById('ogc-expe-popup').style.display !== 'none') },
             { id: 'ogc-amort-btn-tb',      c: '#63e0a1', on: !!(App.Features.Amort && App.Features.Amort.isOpen()) },
-            { id: 'ogc-anom-btn-tb',       c: '#e879f9', on: !!(App.Features.Anom && App.Features.Anom.isOpen()) },
             { id: 'ogc-map-btn-tb',        c: '#3fd8ea', on: !!(App.PlanetMap && App.PlanetMap.open()) },
             { id: 'ogc-rem-btn-tb',        c: '#ff9f5a', on: !!(App.GoalPlus && App.GoalPlus.remOpen()) },
             { id: 'ogc-layout-btn-tb',     c: '#cbdcf0', on: !!document.getElementById('ogc-layouts-pop') }   // [v54.997] Układy: podświetlenie przy otwartym okienku

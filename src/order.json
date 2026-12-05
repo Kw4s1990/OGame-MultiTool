@@ -31,7 +31,6 @@
   "src/ui/mini.js",
   "src/features/amort.js",
   "src/features/diagnostics.js",
-  "src/features/anom.js",
   "src/ui/dashboard.js",
   "src/core/environment.js",
   "src/ui/toolbar-groups.js",
