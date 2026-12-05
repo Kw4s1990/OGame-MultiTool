@@ -90,8 +90,10 @@ App.Limiters = {
         try {
             this.button(); setTimeout(() => this.button(), 1500);
             document.addEventListener('click', ev => { const t = ev.target; if (!t || !t.closest) return;
-                if (t.closest('#sendall') && this.on(this.SH_KEY)) setTimeout(() => this.clampShips(), 0);
+                if (t.closest('#continueToFleet2') && this.on(this.SH_KEY)) this.clampShips();   // [55.322] „Dalej” nie przepuści liczby statków ponad limit, jakkolwiek została wpisana
+                else if (t.closest('#fleet1 li[data-technology], #sendall') && this.on(this.SH_KEY)) setTimeout(() => this.clampShips(), 0);   // [55.322] także klik w liczbę / obrazek statku (gra ustawia wtedy wszystkie sztuki), nie tylko „Zaznacz wszystko”
                 else if (t.closest('#allresources, [id^="selectMax"]')) setTimeout(() => { if (this.on(this.RES_KEY)) this.clampRes(); if (this.nofood()) this.dropFood(); }, 0); }, true);
+            ['input', 'change', 'keyup'].forEach(n => document.addEventListener(n, ev => { const t = ev.target; if (t && t.closest && t.closest('#fleet1 li[data-technology] input') && this.on(this.SH_KEY)) this.clampShips(); }, true));   // [55.322] ręczne wpisanie ponad limit; clampShips zmienia pole tylko gdy jest ponad limitem, więc zdarzenia z _fire się nie zapętlają
             this.box(); setTimeout(() => this.box(), 1500); setInterval(() => { try { this.box(); } catch (_) { /* bez przełączników */ } }, 2500);
         } catch (e) { App.Logger.error('Limiters.setup', e); }
     }

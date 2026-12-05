@@ -674,6 +674,21 @@ App.GoalPlus = {
             if (!([fd.cargoMetal, fd.cargoCrystal, fd.cargoDeuterium].every(x => Number.isFinite(+x)) && (+fd.cargoMetal + +fd.cargoCrystal + +fd.cargoDeuterium) > 0)) { fd.cargoMetal = p.m; fd.cargoCrystal = p.c; fd.cargoDeuterium = p.d; if (!Number.isFinite(+fd.cargoFood)) fd.cargoFood = 0; if (typeof fd.refresh === 'function') fd.refresh(); } }
         else if (fd.shipsToSend && fd.shipsToSend.length > 0) { fd.cargoMetal = p.m; fd.cargoCrystal = p.c; fd.cargoDeuterium = p.d; if (typeof fd.refresh === 'function') fd.refresh(); }
         this._sentCand = { to: f.to, m: p.m, c: p.c, d: p.d, ts: Date.now() };
+        if (f.all) this._cargoWatch = { ts: Date.now(), lim: lim, t2: 0, done: false };   // [55.325] pilnuję ładunku po przejściu do kroku 2 (Zbierz / skrót Q)
+    },
+    // [55.325] Gra potrafi wyzerować ładunek przy przejściu do kroku 2 — wtedy leciałyby puste statki. Przez 3 s od wejścia w krok 2 uzupełniam pusty ładunek (jak skrót A, z limitami), jednorazowo.
+    cargoWatchTick: function() {
+        const w = this._cargoWatch; if (!w) return; if (Date.now() - w.ts > 10 * 60000) { this._cargoWatch = null; return; }
+        const fd = this._fd(); if (!fd) return;
+        if (fd.currentPage !== 'fleet2') { w.t2 = 0; w.done = false; return; }   // z powrotem w kroku 1 → uzbrajam od nowa
+        if (w.done) return; if (!w.t2) w.t2 = Date.now(); if (Date.now() - w.t2 > 3000) { w.done = true; return; }
+        const sum = () => [fd.cargoMetal, fd.cargoCrystal, fd.cargoDeuterium].reduce((a, x) => a + (+x || 0), 0);
+        if (sum() > 0 || !((fd.shipsToSend || []).some(x => x.number > 0)) || typeof fd.getFreeCargoSpace !== 'function') return;
+        let pr = 'dcm'; try { const c = App.Dash && App.Dash.colCfg(); if (c && c.prio) pr = String(c.prio); } catch (_) { /* domyślna kolejność */ }
+        const M = { m: ['cargoMetal', 'metalOnPlanet'], c: ['cargoCrystal', 'crystalOnPlanet'], d: ['cargoDeuterium', 'deuteriumOnPlanet'] };
+        pr.split('').forEach(k => { const z = M[k]; if (z && fd[z[1]] != null) fd[z[0]] = Math.max(0, Math.min((+fd[z[1]] || 0) - (+fd[z[0]] || 0), fd.getFreeCargoSpace())); });
+        try { this._limClamp(fd, w.lim); } catch (_) { /* bez limitów */ } if (typeof fd.refresh === 'function') { try { fd.refresh(); } catch (_) { /* odświeży się samo */ } }
+        w.done = true;
     },
     fillTick: function() {
         const f = App.Storage.get(this.FILL_KEY, null); if (!f || Date.now() - (f.ts || 0) > 10 * 60000) { if (f) App.Storage.set(this.FILL_KEY, null); return; }
@@ -835,7 +850,9 @@ App.GoalPlus = {
             if (this.PAGES.test(location.href)) { this.decorateTiles(); new MutationObserver(App.Utils.debounce(() => this.decorateTiles(), 400)).observe(document.body, { childList: true, subtree: true }); }
 
             try { const C0 = App.Storage.get(this.CHAIN_KEY, null);
-                if (C0 && Date.now() - (C0.ts || 0) > 3600000) App.Storage.set(this.CHAIN_KEY, null);
+                // [55.326] Kolejka Zbierz / ekspedycji i wypełnianie działają wyłącznie na stronie floty (każdy krok kolejki to wejście na fleetdispatch). Wejście na inną zakładkę = rezygnacja, inaczej akcja wznowiłaby się po powrocie do floty.
+                if ((C0 || App.Storage.get(this.FILL_KEY, null)) && !/component=fleetdispatch/i.test(location.href)) { App.Storage.set(this.CHAIN_KEY, null); App.Storage.set(this.FILL_KEY, null); }
+                else if (C0 && Date.now() - (C0.ts || 0) > 3600000) App.Storage.set(this.CHAIN_KEY, null);
                 else if (C0) { if (C0.pend) setTimeout(() => this.chainStep(), 30);
                     if (/component=fleetdispatch/i.test(location.href)) { this.chainBanner(); const W = (typeof unsafeWindow !== 'undefined' ? unsafeWindow : window), jq = W.jQuery || W.$;
                         if (jq) jq(document).on('ajaxSuccess', (ev, xhr, st) => { try { if (/action=sendFleet/i.test(String((st && st.url) || '')) && JSON.parse(xhr.responseText).success === true) { const C1 = App.Storage.get(this.CHAIN_KEY, null), dd = String((st && st.data) || ''), g = k => (new RegExp('(?:^|&)' + k + '=(\\d+)').exec(dd) || [])[1]; if (C1 && !C1.exp && g('galaxy') && ('[' + g('galaxy') + ':' + g('system') + ':' + g('position') + ']' + (g('type') === '3' ? 'm' : '')) !== C1.to) return; this.chainAdvance(true); }   /* [55.214] wysyłka na inny cel niż zbierania nie przesuwa kolejki */ } catch (_) { /* inna odpowiedź */ } }); } } } catch (e) { App.Logger.error('GoalPlus.chain', e); }
@@ -845,6 +862,7 @@ App.GoalPlus = {
                     const key = '[' + m[1] + ':' + m[2] + ':' + m[3] + ']' + ((((document.querySelector('meta[name="ogame-planet-type"]') || {}).content) || '') === 'moon' ? 'm' : ''), pr = App.Storage.get('ogc_planet_resources', {}) || {}, r = pr[key]; if (!r) return;
                     [['m', 'metal'], ['c', 'crystal'], ['d', 'deuterium']].forEach(z => { const v = g(z[1]); if (v > 0 && isFinite(+r[z[0]])) r[z[0]] = Math.max(0, +r[z[0]] - v); }); r.ts = Date.now(); App.Storage.set('ogc_planet_resources', pr);
                     try { if (App.PlanetPanel) App.PlanetPanel.apply(); } catch (_) { /* panel odświeży się sam */ } try { App.UI.renderStats(); } catch (_) { /* bez odświeżenia */ } } catch (_) { /* inna odpowiedź */ } }); } } catch (eS) { App.Logger.error('GoalPlus.sentRes', eS); }            try { this.chainFollow(); } catch (eF) { App.Logger.error('GoalPlus.chainFollow', eF); }
+            if (/component=fleetdispatch/i.test(location.href)) setInterval(() => { try { this.cargoWatchTick(); } catch (eC) { App.Logger.error('GoalPlus.cargoWatch', eC); } }, 250);
             if (/component=fleetdispatch/i.test(location.href) && App.Storage.get(this.FILL_KEY, null)) { this.fillTick(); const iv = setInterval(() => { this.fillTick(); if (!App.Storage.get(this.FILL_KEY, null)) clearInterval(iv); }, 120); /* [55.037] statki ustawiane od razu po starcie strony */ setTimeout(() => clearInterval(iv), 120000); }
         } catch (e) { App.Logger.error('GoalPlus.setup', e); }
     }
