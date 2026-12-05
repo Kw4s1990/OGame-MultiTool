@@ -1,0 +1,6 @@
+src/**/*.js -text
+baseline/*.js -text
+* text=auto
+# Preserve source bytes for reproducible builds
+src/**/*.js -text
+baseline/*.js -text

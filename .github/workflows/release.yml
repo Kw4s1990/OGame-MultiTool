@@ -1,0 +1,23 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm run release
+      - run: |
+          VERSION=$(sed -n 's|^// @version[[:space:]]*||p' dist/OGame-MultiTool.user.js | tr -d '\r')
+          test "$GITHUB_REF_NAME" = "v$VERSION"
+          (cd extension/dist/chromium && zip -qr ../../../dist/OGame-MultiTool-extension.zip .)
+      - run: gh release create "$GITHUB_REF_NAME" dist/OGame-MultiTool.user.js dist/OGame-MultiTool.meta.js dist/OGame-MultiTool-extension.zip --generate-notes --draft
+        env:
+          GH_TOKEN: ${{ github.token }}

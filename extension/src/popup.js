@@ -1,0 +1,1 @@
+document.getElementById('version').textContent='Wersja '+chrome.runtime.getManifest().version;(chrome.storage.session||chrome.storage.local).get('snap').then(({snap})=>{if(snap)document.getElementById('status').textContent='Ostatnia migawka: '+new Date(snap.t||Date.now()).toLocaleString('pl-PL');});

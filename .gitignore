@@ -1,0 +1,9 @@
+node_modules/
+dist/
+extension/dist/
+playwright-report/
+test-results/
+.env
+.env.*
+*.log
+OGC_PERF_*.json

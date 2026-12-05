@@ -1,0 +1,113 @@
+App.Changelog = `
+<div style="font-family: Arial, sans-serif; font-size: 13px; color: #cbdcf0; line-height: 1.55;">
+    <h3 style="color: #63e0a1; margin-top: 0; border-bottom: 1px solid #1c3450; padding-bottom: 6px; margin-bottom: 10px;">
+        Co nowego — v55.321
+    </h3>
+    <ul style="padding-left: 18px; margin-top: 6px; margin-bottom: 10px;">
+        <li><b>55.321:</b> Docelowa ładowność ekspedycji jako procent kalkulacji lub stała liczba jednostek.</li>
+        <li><b>55.320:</b> Wydanie kandydujące Modern Architecture, z wynikami regresji i instrukcją aktualizacji.</li>
+        <li><b>55.319:</b> Regresja i kontrola uruchomienia z danymi wcześniejszej wersji.</li>
+        <li><b>55.318:</b> Mniej powtórnych odczytów i alokacji podczas renderowania raportów ekspedycji.</li>
+        <li><b>55.317:</b> Zgodniejsze odczyty kroków natywnego selektora floty.</li>
+        <li><b>55.316:</b> Dodatkowe statystyki potwierdzone raportami i jednolity kurs MSU ekspedycji.</li>
+        <li><b>55.315:</b> Wspólny parser raportów ekspedycji i obsługa ujemnych ID strat.</li>
+        <li><b>55.314:</b> Rezerwacje celów, rozłączne zakresy poziomów i potwierdzanie ukończenia.</li>
+        <li><b>55.313:</b> Wspólny silnik czasu i natywne odczyty budowy oraz badań.</li>
+        <li><b>55.312:</b> Koszty badań FŻ według centrum aktywnej rasy i bonusu konta.</li>
+        <li><b>55.311:</b> Wspólny silnik kosztów poziomów, zakresów i jednostek.</li>
+        <li><b>55.310:</b> Wydanie testowe stabilizacji danych, regresja synchronizacji i pomiar kosztu odczytu migawki.</li>
+        <li><b>55.309:</b> Ochrona świeższych danych i kolejek przed starszymi lub niepełnymi odpowiedziami.</li>
+        <li><b>55.308:</b> Wspólny odczyt migawki dla Analizy konta, panelu planet, dashboardu, celów i kalkulatorów.</li>
+        <li><b>55.307:</b> Wersjonowana migawka planet i księżyców według ID, równolegle ze starszymi zapisami.</li>
+        <li><b>55.306:</b> Wspólny koordynator odczytów imperium, limity czasu i ochrona przed równoległymi żądaniami.</li>
+        <li><b>55.305:</b> Sortowanie i filtr Analizy konta, okresy produkcji, MSU i lokalny eksport CSV.</li>
+        <li><b>55.304:</b> Osobne wyniki rankingu i szacunki z inwentarza, rozróżnienie zera i brakujących wyników.</li>
+        <li><b>55.303.2:</b> Aktywne budynki i sloty badań FŻ według planety.</li>
+        <li><b>55.303:</b> Statki, obrona, FŻ i aktualizacja poziomów celów z migawki imperium.</li>
+        <li><b>55.302.6:</b> Poziomy ras i wspólny cache bonusów FŻ.</li>
+        <li><b>55.302.5:</b> Spójne ikony technologii, surowców i ras w centrum konta.</li>
+        <li><b>55.302.4:</b> Zielone wolne pola i linki do podglądu planet oraz księżyców.</li>
+        <li><b>55.302.3:</b> Kompaktowe tabele centrum konta: poziom i produkcja obok siebie.</li>
+        <li><b>55.302.2:</b> Centrum konta: Produkcja, Planety i Księżyce.</li>
+        <li><b>55.301:</b> Centrum konta: Imperium i dotychczasowy Rozwój w jednym oknie.</li>
+        <li><b>55.300.5:</b> Poprawione powiązanie kolejnych ID zdarzeń ekspedycji na podstawie rzeczywistej listy MT.</li>
+        <li><b>55.300.1:</b> Ukrycie limitera bez statków i usunięcie przesunięcia poza formularz.</li>
+        <li><b>55.300:</b> Wydanie stabilizacyjne na bazie 55.299: zachowano optymalizacje, profiler i natywny selektor prędkości. Bez nowych zmian logiki gry.</li>
+        <li><b>55.299:</b> Poprawki regresji: aktualne tooltipy pulpitu, wymuszony tryb dotykowy także na PC, odporność profilera na błędy inicjalizacji obserwatorów.</li>
+        <li><b>55.298:</b> Responsywne ustawienia, kafelki i okna MultiTool w trybach telefonu i tabletu; natywny selektor floty bez zmian.</li>
+        <li><b>55.297:</b> Cache Storage z limitem wpisów, wygaszaniem nieużywanych kopii, unieważnianiem przy zapisie i statystykami profilera.</li>
+        <li><b>55.296.1:</b> Przywrócono oryginalny wygląd selektora prędkości OGame na wszystkich urządzeniach.</li>
+        <li><b>55.296:</b> Lokalna aktualizacja kafelków pulpitu, cache danych anomalii (4 s), osobne pomiary danych, HTML i DOM.</li>
+        <li><b>55.295.6:</b> Natywny selektor floty w stylu MultiTool, bez dublowania przycisków i przekazywania ręcznych kliknięć.</li>
+        <li><b>55.295.2:</b> Natywne kroki selektora prędkości.</li>
+        <li><b>55.295.1:</b> Odczyt surowców raz na cykl, lokalne aktualizacje sekcji surowców w trybie OGL, tooltipy na żądanie, pomiary profilera i zabezpieczenie startu.</li>
+        <li><b>55.295:</b> Lista zdarzeń: pomijanie renderowania ukrytego panelu, aktualizacja odliczania przez węzły tekstowe, filtrowanie obserwatora; okna: obserwacja widoczności i wolniejszy skan awaryjny.</li>
+        <li><b>55.293:</b> lokalny profiler wydajności na żądanie, eksport JSON, pomiar timerów, wybranych modułów i aktywności DOM.</li>
+        <li><b>55.292.8:</b> mikro-paski magazynów 2 px bez górnego marginesu — mieszczą się w wysokości karty planety.</li>
+        <li><b>55.292.3:</b> kompaktowy pasek skrotow, bez rozciagania przyciskow na cala szerokosc.</li>
+        <li><b>55.292.2:</b> jedna ramka karty w trybie OGLight; izolacja cieni, obrysu i fokusu aktywnej planety.</li>
+        <li><b>55.292:</b> wspólne tokeny Graphite/Topaz, warstwy CSS, fokus klawiatury, responsywne okna i ograniczenie animacji.</li>
+        <li><b>55.291:</b> stabilizacja panelu planet, poprawne statusy odświeżania, walidacja DT, izolacja CSS i inicjalizacji.</li>
+        <li style="margin-bottom: 5px;"><b>Wydajność:</b> mniej powtarzanych zapisów położenia panelu planet, zachowanie geometrii kolumny lotów, łączenie odświeżeń i nazwane timery w profilerze; podział mutacji według obszaru DOM.</li>
+        <li style="margin-bottom: 5px;"><b>Raport szpiegowski</b>: ukryty cały systemowy opis (nagłówek, gracz, klasa, surowce) — zostaje nasza karta i przyciski akcji.</li>
+        <li style="margin-bottom: 5px;"><b>Spokojniejszy styl</b>: elementy w grze mają gładkie grafitowe tło zamiast kropek Carbon; poświata zostaje.</li>
+        <li style="margin-bottom: 5px;"><b>Raport szpiegowski</b>: ukryty systemowy blok „Surowce” (ikony metalu, kryształu itd.) — te dane są już na naszej karcie.</li>
+        <li style="margin-bottom: 5px;"><b>⚔ Raport szpiegowski: przycisk łupu</b>: obok łupu jest przycisk „Łup: N DT”, który otwiera flotę (atak) z ustawioną liczbą dużych transporterów, żeby zabrać wszystko; ukryty systemowy pasek statusu wiadomości.</li>
+        <li style="margin-bottom: 5px;"><b>🌀 Anomalie i znaczniki lotów</b>: wiadomości o anomaliach („Przybyła nagroda…”, „Anomalia zaczyna znikać”) mają kartę w stylu reszty (cel, nagroda, MSU) zamiast oryginału; strzałki lotów przy panelu planet mają kolory misji z listy zdarzeń; lot z A do B (własne ciało) pokazuje znacznik na B, a powrót / zawrócenie na A.</li>
+        <li style="margin-bottom: 5px;"><b>🧹 Pasek kolejki i wiadomości</b>: pasek Zbierz / Ekspedycje pokazuje planetę, na której faktycznie jesteś (także po skrócie zmiany planety); w wiadomościach ekspedycji ukrywany jest zdublowany blok dodatku OGame Tracker (statki, surowce, sześciokąt) — zostaje tylko karta skryptu.</li>
+        <li style="margin-bottom: 5px;"><b>🚫 Wiadomości: tylko nasze karty</b>: w wynikach ekspedycji, transportach i pozostałych oznaczonych wiadomościach oryginalna treść gry (statki, surowce, sześciokąty) jest zawsze ukryta, a przycisk „Rozwiń” zniknął — widać tylko kartę skryptu.</li>
+        <li style="margin-bottom: 5px;"><b>🔴 Wykryta obca flota</b>: w wiadomościach ramka „Wykryta obca flota” (ktoś skanuje Twoje planety) jest teraz czerwona zamiast złotej.</li>
+        <li style="margin-bottom: 5px;"><b>🧲 Zbierz / Ekspedycje: kolejka jak lista planet</b>: zawsze od pierwszej planety z listy (poza celem); „Pomiń” usuwa planetę z kolejki (licznik 1/16 → 1/15) i nie wraca do niej — także przy ekspedycjach. Na pasku jest teraz wybór rodzaju statku (DT / MT / Pionier / Recykler) — zmiana działa od razu.</li>
+        <li style="margin-bottom: 5px;"><b>🔧 Poprawki wyglądu i zbierania</b>: „Limit statków” w kroku 1 nieco w lewo i niżej; ładniejszy panel kosztów (większe równe komórki, ostrzeżenie o magazynie na całą szerokość); znaczniki lotów przy panelu planet mają kolory z listy zdarzeń gry; księżyce w panelu planet mają stałą szerokość; pominięcie ręcznie wybranej planety w Zbierz nie cofa do planety sprzed pominięcia, a po końcu kolejki wracają tylko niepominięte.</li>
+        <li style="margin-bottom: 5px;"><b>⚖ Limit statków w kroku 1</b>: przełącznik „Limit statków” jest teraz na stronie wyboru statków, a w odprawie (krok 2) zostały poziomo „Limit zasobów” i „Ignoruj jedzenie” (bez zwijania tekstu). Kafel statystyk dnia pod menu i podsumowanie konta pod planetami mają styl Carbon + Topaz Glow.</li>
+        <li style="margin-bottom: 5px;"><b>🎨 Komunikaty i paski w stylu gry</b>: komunikaty (np. brak slotów ekspedycji, skopiowano ilość, pasek wyboru celu) oraz pasek ładowania panelu planet mają ten sam wygląd Carbon + Topaz Glow (ostrzeżenia bursztynowe, sukces zielony, błąd czerwony).</li>
+        <li style="margin-bottom: 5px;"><b>🎨 Jeden styl elementów w grze (Carbon + Topaz Glow)</b>: przyciski „+ cel”, pasek skrótów, ikony i przyciski w panelu planet, panel kosztów i okienko celów, karty planet / księżyców oraz mikro-paski surowców mają wspólny wygląd (niebieska poświata, zielony stan aktywny). Okno i panel samego skryptu bez zmian.</li>
+        <li style="margin-bottom: 5px;"><b>🛡 Cele: wiele sztuk obrony / statków</b>: pole „ile?” przyjmowało najwyżej 500 (limit poziomów), więc np. 500 000 sztuk nie dało się dodać („Poziom docelowy musi być wyższy…”). Dla sztuk limit to 1 mld, komunikat mówi o sztukach.</li>
+        <li style="margin-bottom: 5px;"><b>🛡 Obrona i statki w Celach = sztuki</b>: przycisk „dodaj do Celów” na karcie obrony / statku pyta „ile sztuk?” (+10 / +50 / +100 lub własna liczba) zamiast dodawać poziom albo jedną sztukę.</li>
+        <li style="margin-bottom: 5px;"><b>⚖ Przyciski limitów na pełną szerokość odprawy</b>: w 55.273 w grze kurczyły się do wąskiego paska obok surowców; teraz zajmują całą szerokość pod listą celu i zużycia (na wąskim ekranie zawijają się do drugiego rzędu).</li>
+        <li style="margin-bottom: 5px;"><b>⚖ Przyciski limitów w odprawie</b>: zamiast pól wyboru — trzy przyciski w jednym rzędzie (zielony ON / czerwony OFF) i samo ⚙ bez podpisu; mieszczą się na telefonie.</li>
+        <li style="margin-bottom: 5px;"><b>⚡ Koniec lagów od panelu planet</b>: pomiar na żywej stronie pokazał ~90 zmian stylu na sekundę i przebudowę całego panelu ~3 razy na sekundę (odliczanie lotów) — to budziło wszystkie obserwatory strony i gubiło stuknięcia na telefonie. Teraz zmiany idą w miejscu (tylko różnice), a układ kolumny lotów liczy się bez nadmiarowych zapisów.</li>
+        <li style="margin-bottom: 5px;"><b>↵ Enter na telefonie nie zacina się</b>: przycisk reaguje od razu po puszczeniu palca (bez opóźnienia zbliżenia i bez gubienia stuknięcia) i nie wykonuje się dwa razy. Naprawiono też odświeżanie ramki celu co 3 s, które przestało działać w 55.264.</li>
+        <li style="margin-bottom: 5px;"><b>📦 Plik mieści się w limicie Greasy Fork</b>: skrypt przekroczył 2 097 152 znaki i nie dało się go wgrać. Z pliku wynikowego wycięto długie notatki zmian w komentarzach (pełne są w repozytorium); działanie bez zmian.</li>
+        <li style="margin-bottom: 5px;"><b>📱 Pasek ikon nad planetami na telefonie</b>: wszystkie ikony (ekspedycje, zbierz, analiza, tagi, odśwież) w jednym rzędzie, równo na szerokość panelu; wcześniej ostatnia zawijała się do drugiego rzędu.</li>
+        <li style="margin-bottom: 5px;"><b>🥬 „Ignoruj jedzenie” w odprawie floty</b>: trzeci przełącznik obok limitów (to samo ustawienie co w Zbierz). Zaznaczenie zdejmuje już załadowane jedzenie, a przy zaznaczonym „Wszystkie surowce” go nie ładuje.</li>
+        <li style="margin-bottom: 5px;"><b>🚀 Domyślna misja przy ręcznym wysyłaniu</b>: na kroku 2 floty sama zaznacza się misja z ustawień Zbierz (Transport / Stacjonuj), jeśli gra ją dopuszcza dla wybranego celu i nic jeszcze nie wybrałeś; nie rusza lotów ze Zbierz / ekspedycji z kafelka.</li>
+        <li style="margin-bottom: 5px;"><b>⚖ Limiter liczy paliwo</b>: limit deuteru zostawia tyle, ile ustawiono, PO odjęciu zużycia floty (przycisk gry, skrót A, Zbierz). Przełączniki „Limit zasobów / statków” są w odprawie (krok 2) pod listą celu i zużycia.</li>
+        <li style="margin-bottom: 5px;"><b>⚖ Limiter działa od razu</b>: przełączniki „Limit zasobów” / „Limit statków” są domyślnie włączone i są też w oknie Limiter (⚖); skrót <b>A</b> również zostawia limit.</li>
+        <li style="margin-bottom: 5px;"><b>🎯 Cel floty można anulować</b>: ramka celu znika po przejściu poza zakładkę Flota, po Esc oraz po ponownym kliknięciu zaznaczonej planety w panelu.</li>
+        <li style="margin-bottom: 5px;"><b>🎯 Cel floty trzyma się do wysyłki</b>: po przeładowaniu strony floty (np. dwuklik w planetę) i po kliknięciu gdzieś indziej zaznaczony cel wraca do formularza gry; ręczna zmiana celu w formularzu przesuwa zaznaczenie na nowy cel.</li>
+        <li style="margin-bottom: 5px;"><b>🔗 Współrzędne klikalne · 🏆 „maks.” · 📱 zbliżenie na telefonie</b>: współrzędne w kartach Szpieguj i Związki/Inne przenoszą do galaktyki (układ i pozycja). Wynik ekspedycji równy rekordowi dostaje znaczek „🏆 maks.” (wcześniej „blisko maks.” także przy 100 %). Na telefonie panel planet nie przebudowuje się pod palcem ani przy zbliżeniu (cele, np. księżyc, nie znikają spod palca, ekran nie skacze), a pasek przycisków skrótów chowa się przy zbliżeniu.</li>
+        <li style="margin-bottom: 5px;"><b>🕵 Wiadomości › Szpieguj w naszym stylu</b>: zamiast wiersza tabeli karta — raport szpiegowski (gracz, współrzędne, status, wiek, surowce z MSU, łup, flota, obrona, aktywność, szansa przechwycenia) albo wykryta obca flota (kto, skąd → dokąd, szansa przechwycenia sond). Okno raportu jest od razu rozwinięte (dolne przyciski gry zostają). Wyłączenie wspólne z kartami ekspedycji.</li>
+        <li style="margin-bottom: 5px;"><b>🟡 Ramka celu znika po wysyłce zawsze</b>: poza kliknięciem „Wyślij” i potwierdzeniem z gry ramka znika też, gdy na liście lotów pojawi się lot na ten cel (wysyłka Enterem, z innej karty itd.); sprawdzane co 3 s.</li>
+        <li style="margin-bottom: 5px;"><b>📱 Panel planet nie ucieka w prawo na telefonie</b>: na telefonie okno rozszerzało się razem z panelem, a położenie panelu liczone od środka okna rosło co sekundę. Teraz panel stoi przy prawej krawędzi treści gry i się nie przesuwa.</li>
+        <li style="margin-bottom: 5px;"><b>⌨ Skróty jak w OGLight</b>: <b>P</b> odtwarza całą ostatnią flotę (statki po wyzerowaniu, cel, misja, ładunek, prędkość, czas ekspedycji; krok 1 i 2; zapis dopiero po udanym wysłaniu; na końcu fokus na „Dalej”). Nowe: <b>S / L / F</b> — przygotuj ekspedycję MT / DT / Pionierem (bez wysyłania), <b>2–9</b> — dziel statki / ładunek (0 zeruje), <b>A</b> wszystko (krok 1 statki, krok 2 ładunek), <b>R</b> odwróć (statki / ładunek), <b>E</b> fleetsave, <b>I / O</b> poprzednia / następna planeta z zachowaniem parametrów adresu, w galaktyce <b>W A S D / F / R / U</b>, w ruchu floty <b>F / L</b> zawróć pierwszą / ostatnią flotę. Ten sam klawisz może mieć różne akcje na różnych stronach (flota / galaktyka / ruch floty). Wszystko do zmiany w oknie skrótów.</li>
+        <li style="margin-bottom: 5px;"><b>🟡 Ramka na celu floty</b>: po użyciu P (albo kliknięciu planety w panelu przy wybranych statkach) planeta lub księżyc docelowy dostaje złotą ramkę w panelu planet — do czasu wysłania floty (albo 2 h).</li>
+        <li style="margin-bottom: 5px;"><b>⌨ P: odtwarza ostatnio wysłaną flotę</b>: skrót pamięta skład, cel (współrzędne i typ) oraz rodzaj misji z ostatniego „Wyślij”, działa po zmianie planety (także klawiszami i / o) — czeka, aż strona floty się wczyta, i mówi, gdy nie ma zapisu albo statków.</li>
+        <li style="margin-bottom: 5px;"><b>↩ Zawracanie floty bez podwójnego pytania</b>: usunięty nasz monit „Zawrócić tę flotę?” — potwierdzenie pokazuje już sama gra.</li>
+        <li style="margin-bottom: 5px;"><b>🛡 Mapa planet › Galaktyka: sojusz przy nicku</b>: jeśli gracz ma sojusz, jego tag pojawia się obok nicku (dane z publicznego API gry; po aktualizacji dane odświeżą się jednorazowo).</li>
+        <li style="margin-bottom: 5px;"><b>⏱ Panel kosztów: czas budowy wyższego poziomu</b>: po wybraniu strzałką wyższego poziomu docelowego koszty się przeliczały, ale czas budowy zostawał z poziomu bieżącego. Teraz czas jest przeliczany razem z kosztem (także gdy gra nie podaje go liczbowo).</li>
+        <li style="margin-bottom: 5px;"><b>📋 Braki w panelu kosztów są klikalne</b>: klik w czerwoną liczbę (ile brakuje) kopiuje do schowka pełną brakującą ilość surowca — wygodne do wpisania w wysyłkę / handel.</li>
+        <li style="margin-bottom: 5px;"><b>✨ Panel kosztów już nie mruga</b>: gdy gra odświeża kartę budowy / badania, nasz panel jest odtwarzany natychmiast (przed narysowaniem klatki), więc nie widać przez chwilę oryginalnych kosztów gry. Opis trzeciej kolumny (globus) to teraz „Ile brakuje na tej planecie”.</li>
+        <li style="margin-bottom: 5px;"><b>🎨 Mini-kafelek: widoczne MSU</b>: kafelek MSU miał puste miejsce na ikonę, przez co wartość spadała do ukrytego drugiego wiersza i zostawały puste ramki. Teraz MSU jest w jednym wierszu na całą szerokość.</li>
+        <li style="margin-bottom: 5px;"><b>🎨 Mini-kafelek: MSU mieści się w ramce</b>: kafelek MSU zajmuje całą szerokość, a każdy wynik (metal, kryształ, deuter, antymateria, artefakty) ma delikatną ramkę rozdzielającą.</li>
+        <li style="margin-bottom: 5px;"><b>🧮 Panel kosztów i braków znów widoczny</b>: okno szczegółów budowy w grze ma stałą wysokość i obcinało nasz panel (bez OGLight nie było go widać). Teraz panel pojawia się pod oknem szczegółów (koszt, ile masz, ile brakuje, MSU, czas z produkcji, ostrzeżenie o magazynie).</li>
+        <li style="margin-bottom: 5px;"><b>🧭 Nowe ustawienia domyślne i ikony mini-kafelka</b>: panel planet domyślnie w trybie „MultiTool — jak OGLight” (z kolumną lotów po prawej, wygląd „Nowoczesny”; wybór „Gra” nadal możliwy). Mini-kafelek ekspedycji w lewym menu ma ikony surowców z gry (jak w ramkach ekspedycji w wiadomościach).</li>
+        <li style="margin-bottom: 5px;"><b>🔄 Synchronizacja z GitHubem</b>: nowe wersje trafiają na Greasy Fork automatycznie z repozytorium (webhook), bez ręcznego wgrywania.</li>
+        <li style="margin-bottom: 5px;"><b>🖼 Wtyczka: ikona</b>: paczki z GitHuba miały zastępczą ikonę, bo pliki PNG nie trafiały do repozytorium. Teraz ikony MultiTool są w repozytorium i w każdej paczce.</li>
+        <li style="margin-bottom: 5px;"><b>⏭ Zbierz: „Pomiń” to „nie wysyłaj z tej planety”</b>: pominięta planeta (także wybrana ręcznie skrótem) jest oznaczana w kolejce i nie wraca w tym cyklu — kolejka przechodzi dalej, a po przejściu wszystkich planet kończy się, nie wracając do pominiętych. Na pominiętej planecie skrypt niczego nie wypełnia.</li>
+        <li style="margin-bottom: 5px;"><b>🌐 Aktualizacje przez GitHub</b>: wydania na GitHubie zawierają skrypt z adresem aktualizacji „najnowsze wydanie” (Tampermonkey sprawdza wersje sam) oraz paczkę wtyczki. Wersja z Greasy Fork działa jak dotąd.</li>
+        <li style="margin-bottom: 5px;"><b>⚡ Wydajność: panel planet i ramki ekspedycji</b>: panel planet porównuje się co sekundę tanim podpisem (pełny zapis do pamięci tylko po zmianie), a ikony są budowane raz. Ramki wyników: własne zmiany nie wywołują drugiego przebiegu, błąd w jednym raporcie nie psuje reszty (po kilku błędach wracają oryginały), a reguła ukrywająca oryginały nie zostaje poza wiadomościami.</li>
+        <li style="margin-bottom: 5px;"><b>🔍 Audyt: poprawki Zbierz i skrótów</b>: ręczna zmiana planety nie przestawia już kolejki (pominięte planety nie giną, „Pomiń” zawsze pomija); wysyłka z księżyca albo na inny cel nie zalicza planety; strona floty z innym celem (np. atak z galaktyki) nie jest nadpisywana celem zbierania; kolejka po uśpieniu komputera nie wisi; „↺ Od nowa” pamięta wybór planet; przy celu na księżycu planeta-matka też jest zbierana. Skróty: Enter nie zapętla się i nie klika „Wyślij” z innych przycisków, ponowne otwarcie okna skrótów w trakcie nagrywania nie blokuje klawiszy, ekspedycja z księżyca daje komunikat.</li>
+        <li style="margin-bottom: 5px;"><b>🧲 Zbierz: po ręcznej zmianie planety strona floty miała cel = własna planeta i brak misji</b>: skrypt dobierał statki i ładunek, ale nie ustawiał celu ani misji (robi to adres strony). Teraz po przejściu na inną planetę strona ładuje się od razu z celem zbierania i misją (transport / stacjonuj).</li>
+        <li style="margin-bottom: 5px;"><b>🚚 Zbieranie + ręczna zmiana planety</b>: gdy skrótem wchodzisz na planetę spoza kolejki albo już zebraną, strona floty nie jest pusta — cel i statki są wypełniane jak przy zwykłym kroku, a postęp kolejki zostaje. Wysyłka z takiej planety jest zapamiętywana, a kolejka wraca do swojego kroku (zebrane ręcznie planety są pomijane).</li>
+        <li style="margin-bottom: 5px;"><b>🔘 Przyciski skrótów zależne od strony</b>: akcje floty (Enter, zaznacz/odwróć/wyzeruj, P, Q, ekspedycje z planety, zbieranie, fleetsave) widać tylko na stronie wysyłania floty, akcje galaktyki tylko w galaktyce; nawigacja, planety i MultiTool są wszędzie. Przyciski pokazują same klawisze (bez opisów, także na telefonie — rozmiar bez zmian), a na komputerze opis wyskakuje w dymku po najechaniu.</li>
+    </ul>
+    <div style="margin-top: 12px; font-size: 11px; color: #8298af; text-align: right;">
+        <i>Dobrego lotu! ~ Wujek Kwas</i>
+    </div>
+</div>
+`;
+
+// ============================================================
+// I18N — tłumaczenia i etykiety UI
+// ============================================================
