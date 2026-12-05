@@ -835,7 +835,9 @@ App.GoalPlus = {
             if (this.PAGES.test(location.href)) { this.decorateTiles(); new MutationObserver(App.Utils.debounce(() => this.decorateTiles(), 400)).observe(document.body, { childList: true, subtree: true }); }
 
             try { const C0 = App.Storage.get(this.CHAIN_KEY, null);
-                if (C0 && Date.now() - (C0.ts || 0) > 3600000) App.Storage.set(this.CHAIN_KEY, null);
+                // [55.326] Kolejka Zbierz / ekspedycji i wypełnianie działają wyłącznie na stronie floty (każdy krok kolejki to wejście na fleetdispatch). Wejście na inną zakładkę = rezygnacja, inaczej akcja wznowiłaby się po powrocie do floty.
+                if ((C0 || App.Storage.get(this.FILL_KEY, null)) && !/component=fleetdispatch/i.test(location.href)) { App.Storage.set(this.CHAIN_KEY, null); App.Storage.set(this.FILL_KEY, null); }
+                else if (C0 && Date.now() - (C0.ts || 0) > 3600000) App.Storage.set(this.CHAIN_KEY, null);
                 else if (C0) { if (C0.pend) setTimeout(() => this.chainStep(), 30);
                     if (/component=fleetdispatch/i.test(location.href)) { this.chainBanner(); const W = (typeof unsafeWindow !== 'undefined' ? unsafeWindow : window), jq = W.jQuery || W.$;
                         if (jq) jq(document).on('ajaxSuccess', (ev, xhr, st) => { try { if (/action=sendFleet/i.test(String((st && st.url) || '')) && JSON.parse(xhr.responseText).success === true) { const C1 = App.Storage.get(this.CHAIN_KEY, null), dd = String((st && st.data) || ''), g = k => (new RegExp('(?:^|&)' + k + '=(\\d+)').exec(dd) || [])[1]; if (C1 && !C1.exp && g('galaxy') && ('[' + g('galaxy') + ':' + g('system') + ':' + g('position') + ']' + (g('type') === '3' ? 'm' : '')) !== C1.to) return; this.chainAdvance(true); }   /* [55.214] wysyłka na inny cel niż zbierania nie przesuwa kolejki */ } catch (_) { /* inna odpowiedź */ } }); } } } catch (e) { App.Logger.error('GoalPlus.chain', e); }
