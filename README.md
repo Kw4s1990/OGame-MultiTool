@@ -31,10 +31,10 @@ git remote add origin https://github.com/Kw4s1990/OGame-MultiTool.git
 git push -u origin main
 ```
 
-Nie dodawaj danych kont, sekretów, raportów diagnostycznych ani profilu przeglądarki. Wydania z tagów tworzą szkic GitHub Release, do ręcznej akceptacji.
+Nie dodawaj danych kont, sekretów, raportów diagnostycznych ani profilu przeglądarki. Wydanie GitHub powstaje automatycznie po wprowadzeniu nowej wersji do `develop`.
 
 ## Greasy Fork
-Pełny skrypt przekracza limit Greasy Fork (2 097 152 znaków), dlatego wydanie zawiera wariant bez komentarzy (`npm run build:greasyfork`, plik `OGame-MultiTool.greasyfork.user.js`). Synchronizacja przez webhook GitHub (zdarzenie **Pushes**; Greasy Fork dopasowuje zmiany pliku): w Admin skryptu ustaw adres `https://raw.githubusercontent.com/Kw4s1990/OGame-MultiTool/greasyfork/OGame-MultiTool.user.js`. Po „Publish release” workflow wrzuca plik na gałąź `greasyfork`, a push uruchamia webhook. W opisie skryptu podaj link do tego repo jako źródło czytelnego kodu.
+Pełny skrypt przekracza limit Greasy Fork (2 097 152 znaków), dlatego wydanie zawiera wariant bez komentarzy (`npm run build:greasyfork`, plik `OGame-MultiTool.greasyfork.user.js`). Synchronizacja przez webhook GitHub (zdarzenie **Pushes**; Greasy Fork dopasowuje zmiany pliku): w Admin skryptu ustaw adres `https://raw.githubusercontent.com/Kw4s1990/OGame-MultiTool/greasyfork/OGame-MultiTool.user.js`. Workflow po utworzeniu wydania wrzuca plik na gałąź `greasyfork`, a push uruchamia webhook. W opisie skryptu podaj link do tego repo jako źródło czytelnego kodu.
 
 ## Dokumentacja
 [Architektura](ARCHITECTURE.md) · [Bezpieczeństwo](SECURITY.md) · [Plan migracji](ROADMAP.md) · [Wydawanie](docs/RELEASING.md) · [Testy](docs/TESTING.md).

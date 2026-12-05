@@ -1,6 +1,6 @@
 name: Release
-# Szkic wydania powstaje sam, gdy na `develop` trafi wersja, której jeszcze nie ma w wydaniach (nie trzeba ręcznie zakładać tagu).
-# Tag `vX.Y` GitHub tworzy przy kliknięciu „Publish release”; to zdarzenie wywołuje też webhook Greasy Fork (typ release).
+# Wydanie powstaje samo, gdy na `develop` trafi wersja, której jeszcze nie ma w wydaniach (nie trzeba ręcznie zakładać tagu).
+# Wydanie jest publikowane od razu (tag tworzy `gh release create`), a plik dla Greasy Fork trafia na gałąź `greasyfork`; jej push uruchamia webhook.
 on:
   push:
     branches: [develop]
@@ -42,18 +42,31 @@ jobs:
           test "$(sed -n 's|^// @version[[:space:]]*||p' dist/OGame-MultiTool.user.js | tr -d '\r')" = "$VERSION"
           (cd extension/dist/chromium && zip -qr ../../../dist/OGame-MultiTool-extension.zip .)
       - if: steps.v.outputs.exists == 'false'
-        run: gh release create "v${{ steps.v.outputs.version }}" dist/OGame-MultiTool.user.js dist/OGame-MultiTool.greasyfork.user.js dist/OGame-MultiTool.meta.js dist/OGame-MultiTool-extension.zip --target "$GITHUB_SHA" --generate-notes --draft
+        run: gh release create "v${{ steps.v.outputs.version }}" dist/OGame-MultiTool.user.js dist/OGame-MultiTool.greasyfork.user.js dist/OGame-MultiTool.meta.js dist/OGame-MultiTool-extension.zip --target "$GITHUB_SHA" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
+      - if: steps.v.outputs.exists == 'false'
+        name: Gałąź greasyfork (adres synchronizacji Greasy Fork)
+        run: |
+          mkdir ../gf && cp dist/OGame-MultiTool.greasyfork.user.js ../gf/OGame-MultiTool.user.js
+          cd ../gf
+          git init -q -b greasyfork
+          git config user.name 'github-actions'
+          git config user.email 'github-actions@users.noreply.github.com'
+          git add OGame-MultiTool.user.js
+          git commit -q -m "Greasy Fork: v${{ steps.v.outputs.version }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" greasyfork
+
   # Po „Publish release” plik dla Greasy Fork trafia na gałąź `greasyfork` (jeden commit, nadpisywany).
   # Webhook GitHub (zdarzenie push) każe wtedy Greasy Fork pobrać raw.githubusercontent.com/<repo>/greasyfork/OGame-MultiTool.user.js.
   greasyfork:
-    if: github.event_name == 'release'
+    # release: ręcznie opublikowany szkic; workflow_dispatch: odtworzenie gałęzi bez nowego wydania
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.event.release.tag_name || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -67,5 +80,5 @@ jobs:
           git config user.name 'github-actions'
           git config user.email 'github-actions@users.noreply.github.com'
           git add OGame-MultiTool.user.js
-          git commit -q -m "Greasy Fork: ${{ github.event.release.tag_name }}"
+          git commit -q -m "Greasy Fork: ${{ github.event.release.tag_name || github.sha }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" greasyfork
