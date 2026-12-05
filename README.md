@@ -33,6 +33,9 @@ git push -u origin main
 
 Nie dodawaj danych kont, sekretów, raportów diagnostycznych ani profilu przeglądarki. Wydania z tagów tworzą szkic GitHub Release, do ręcznej akceptacji.
 
+## Greasy Fork
+Pełny skrypt przekracza limit Greasy Fork (2 097 152 znaków), dlatego wydanie zawiera wariant bez komentarzy (`npm run build:greasyfork`). Workflow wydania publikuje go na gałęzi `greasyfork`. W ustawieniach skryptu na Greasy Fork (Admin → Sync) wskaż adres: `https://raw.githubusercontent.com/Kw4s1990/OGame-MultiTool/greasyfork/OGame-MultiTool.user.js`. W opisie skryptu podaj link do tego repo jako źródło czytelnego kodu.
+
 ## Dokumentacja
 [Architektura](ARCHITECTURE.md) · [Bezpieczeństwo](SECURITY.md) · [Plan migracji](ROADMAP.md) · [Testy](docs/TESTING.md).
 
