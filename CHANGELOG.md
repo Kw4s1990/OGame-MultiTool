@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.323 – Limit statków działa też po kliknięciu liczby statków
+- Limiter statków (Limit statków ON) przycinał liczbę do `ilość − limit` tylko po „Zaznacz wszystkie statki”. Teraz robi to także po kliknięciu liczby / obrazka statku, po ręcznym wpisaniu i przy „Dalej”. Przykład: 12 804 DT i limit 2 200 → najwyżej 10 604.
+- Test regresji `tests/browser/regress-limiter.mjs` (sztuczna strona floty, bez ruchu sieciowego).
+
 ## 55.322 – A2: sekrety synchronizacji w sejfie rozszerzenia
 - Rozszerzenie: klucz szyfrujący, token zapisu i identyfikator konta synchronizacji są trzymane wyłącznie w service workerze (`extension/src/vault.js`, `chrome.storage.local` pod kluczem `mt_sync_acct`). Panel (MAIN) zleca logowanie, zakładanie konta, pobranie, zapis, usunięcie i wylogowanie, a dostaje tylko wynik: odszyfrowane dane użytkownika, nazwę konta i odcisk konta.
 - Loader przekazuje do background wyłącznie listę dozwolonych operacji; `import` jest tylko dla loadera. Background odrzuca zapis `ogc_sync_acct` do `gm`.
