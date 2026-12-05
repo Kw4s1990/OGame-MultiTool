@@ -1,5 +1,5 @@
 App.Ext = {
-    KEYS: ['floty', 'cele', 'zwrot', 'ekspe', 'anom', 'imperium', 'punkty', 'wydarz', 'budowa'],
+    KEYS: ['floty', 'cele', 'zwrot', 'ekspe', 'imperium', 'punkty', 'wydarz', 'budowa'],
     _sig: '', _last: 0,
     snapshot: function() {
         const D = App.Dash.data(), now = App.Dash._now(), s = { t: Date.now(), tiles: {}, ver: SCRIPT_VERSION, st: App.Storage.getRaw('ogc_ext_style', 'default') };

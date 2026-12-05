@@ -4,12 +4,12 @@ App.WinFrame = {
         { k: 'colo', sel: '#ogc-colo-popup', close: '#ogc-colo-close' }, { k: 'moon', sel: '#ogc-moon-popup', close: '#ogc-moon-close' },
         { k: 'acct', sel: '#ogc-acct-popup', close: '#ogc-acct-close' }, { k: 'scrap', sel: '#ogc-scrap-popup', close: '#ogc-scrap-close' },
         { k: 'data', sel: '#ogc-data-popup', close: '#ogc-data-close' },
-        { k: 'amort', sel: '#ogc-amort', close: '.am-head .am-x[title^="Zamknij"]' }, { k: 'anom', sel: '#ogc-anom', close: '.am-head .am-x[title^="Zamknij"]' }, { k: 'rem', sel: '#ogc-rem', close: '.am-head .am-x[title^="Zamknij"]' }, { k: 'map', sel: '#ogc-map', close: '.am-head .am-x[title^="Zamknij"]' }
+        { k: 'amort', sel: '#ogc-amort', close: '.am-head .am-x[title^="Zamknij"]' }, { k: 'rem', sel: '#ogc-rem', close: '.am-head .am-x[title^="Zamknij"]' }, { k: 'map', sel: '#ogc-map', close: '.am-head .am-x[title^="Zamknij"]' }
     ],
     pinned: function() { return true; },
     css: '.ogc-wf-btn.ogc-wf-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;min-width:26px!important;height:26px!important;padding:0 5px!important;margin:0 0 0 4px!important;border-radius:6px!important;border:1px solid #1d3550!important;background:rgba(255,255,255,.03)!important;color:#9fb4ca!important;font:13px/1 Arial,sans-serif!important;cursor:pointer!important;opacity:1!important;flex-shrink:0!important;text-decoration:none!important}'
         + '.ogc-wf-btn.ogc-wf-btn:hover{background:rgba(255,255,255,.08)!important;color:#fff!important;border-color:#3f6ea3!important}'
-        + ':is(#ogc-amort,#ogc-anom,#ogc-rem,#ogc-map) .am-head,.ogc-detach-h{touch-action:none}'
+        + ':is(#ogc-amort,#ogc-rem,#ogc-map) .am-head,.ogc-detach-h{touch-action:none}'
         // telefon / tablet (App.Env: dotyk albo wąskie okno) — html.ogc-mobile
         + 'html.ogc-mobile #customOgamePanelFull #ogc-tbg button{min-height:44px!important;font-size:13px!important}'
         + 'html.ogc-mobile #customOgamePanelFull .ogc-toolbar > button{min-height:46px!important}'

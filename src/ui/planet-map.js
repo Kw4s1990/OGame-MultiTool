@@ -2,7 +2,7 @@ App.PlanetMap = {
     el: null, sel: null, _iv: null,
     _esc: function(s) { return App.GoalPlus._esc(s); },
     _xyz: function(s) { return App.GoalPlus._xyz(s); },
-    _mn: function(f, d) { const An = App.Features.Anom, full = (co, fb) => { try { return An && An.fullName ? An.fullName(co, fb) : fb; } catch (_) { return fb; } };   // [55.066] pełne nazwy anomalii z MSA (lista zdarzeń je ucina)
+    _mn: function(f, d) { const full = (co, fb) => fb;   // [55.066] pełne nazwy anomalii z MSA (lista zdarzeń je ucina)
         if (String(f.missionType) === '20') { const m = /\[\d+:\d+:\d+\]/.exec(String(f.origin || '')), nm = m ? full(m[0], '') : ''; return nm ? 'Z anomalii: ' + nm : 'Z anomalii'; }
         if (String(f.missionType) === '14') { const n = String(f.destNameOnly || '').replace(/(\.{3}|…)$/, '').trim(); return full(f.coordsOnly, n) || 'Anomalia'; } return f.missionName || (d != null ? d : 'misja ' + f.missionType); },
     _lootTxt: function(r) { if (!r) return ''; const nm = { c: 'kryształu', m: 'metalu', d: 'deuteru' }; return ['c', 'm', 'd'].filter(k => +r[k] > 0).map(k => this._k(r[k]).replace(/ tys$/, ' tys.') + ' ' + nm[k]).join(', '); },

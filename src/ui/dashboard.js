@@ -1,11 +1,10 @@
 App.Dash = {
     KEY: 'ogc_dash', HID_KEY: 'ogc_dash_hidden',
-    TILES: [['floty', 'Floty', '#5b9dff'], ['cele', 'Cele', '#ff9f5a'], ['zwrot', 'Zwrot', '#63e0a1'], ['ekspe', 'Ekspedycje', '#5b9dff'], ['anom', 'Anomalie', '#e879f9'],
+    TILES: [['floty', 'Floty', '#5b9dff'], ['cele', 'Cele', '#ff9f5a'], ['zwrot', 'Zwrot', '#63e0a1'], ['ekspe', 'Ekspedycje', '#5b9dff'], 
         ['imperium', 'Imperium', '#3fd8ea'], ['punkty', 'Punkty', '#a97bff'], ['wydarz', 'Wydarzenia', '#f2c14e'], ['budowa', 'W budowie', '#63e0a1']],   // [55.022] W budowie — na całą szerokość
     ICONS: {
         floty: '<path d="M1.5 8h4l1.5-3.5L9 11.5 10.5 8h4"/>', cele: '<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.5"/>', zwrot: '<path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v3h-3"/>',
         ekspe: '<path d="M8 1.5c2 2 2.6 4.6 2.2 7.5L8 11 5.8 9C5.4 6.1 6 3.5 8 1.5z"/><circle cx="8" cy="6" r="1"/><path d="M5.8 9.5 3.5 12M10.2 9.5 12.5 12M8 11v3"/>',
-        anom: '<circle cx="8" cy="8" r="2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/>',
         imperium: '<circle cx="8" cy="8" r="2.5"/><ellipse cx="8" cy="8" rx="6.5" ry="2.5" transform="rotate(-25 8 8)"/>', punkty: '<path d="M2 13V9M6 13V5M10 13V7M14 13V2"/>',
         wydarz: '<rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/>', budowa: '<path d="M2 14l5.5-5.5M9 3l4 4-2 2-4-4z"/><path d="M6.5 7.5 8 9"/>',
         rakieta: '<path d="M8 1.5c2 2 2.6 4.6 2.2 7.5L8 11 5.8 9C5.4 6.1 6 3.5 8 1.5z"/><circle cx="8" cy="6" r="1"/><path d="M5.8 9.5 3.5 12M10.2 9.5 12.5 12M8 11v3"/>', magnes: '<path d="M3 3v5a5 5 0 0 0 10 0V3h-3v5a2 2 0 0 1-4 0V3z"/><path d="M3 5.5h3M10 5.5h3"/>'
@@ -42,16 +41,6 @@ App.Dash = {
         D.ekspe = this._cached('ekspe', 30000, () => { const P = App.Features.Passive; if (!P || !P.expeStats) return null; const d0 = new Date(); d0.setHours(0, 0, 0, 0); const s = P.expeStats(null, Math.floor(d0.getTime() / 1000));
             const rate = P.expeShipRate(), msu = (s.resMSU || 0) + (s.fleetMSU || 0) * rate;
             return { v: s.n ? '+' + this._k(msu) + ' MSU' : '0', s: 'dziś · ' + s.n + ' wynik' + (s.n === 1 ? '' : s.n > 1 && s.n < 5 ? 'i' : 'ów') + (s.dm ? ' · ' + Math.round(s.dm).toLocaleString('pl-PL') + ' AM' : '') }; }) || { v: '—', s: 'brak danych' };
-        try { const AN = F.filter(f => f.isOwn && /^(14|20)$/.test(String(f.missionType))), isB = f => f.isReturn || String(f.missionType) === '20', out = AN.filter(f => !isB(f)), back = AN.filter(isB), nA = out[0] || back[0];
-            const scanner = this._cached('anomScanner', 4000, () => { let li = 0, sc = 0; const A = App.Features.Amort, lv = App.Features.Anom.levels(), sp = A.speed(); Object.keys(lv).forEach(c => { const l = +(lv[c].lv || {})['45'] || 0; li += A.calc.lithium(l, sp) * 24; sc = Math.max(sc, l); }); return {li, sc}; }) || {li:0, sc:0}; const {li, sc} = scanner;
-            const lab = f => { const nm = String(f.destNameOnly || f.dest || '').replace(/(\.\.\.|…)$/, '').trim(); let full = nm; try { full = App.Features.Anom.fullName(f.coordsOnly, nm) || nm; } catch (_) { /* nazwa z listy */ } return full + ' ' + (f.coordsOnly || ''); } /* [55.066] pełna nazwa anomalii z MSA */, ships = f => (f.shipsTotal ? ' · ' + this._k(f.shipsTotal) + ' szt.' : '');
-            D.anom = AN.length ? { v: this._left(nA.arrival - now), arr: nA.arrival, s: (out.length ? out.length + ' do celu' : '') + (out.length && back.length ? ' · ' : '') + (back.length ? back.length + ' wraca' : '') + ' · najbliższa: ' + lab(nA).trim() + (li ? ' · lit ' + this._k(li) + '/d' : ''),
-                    tip: AN.slice(0, 12).map(f => '• ' + (isB(f) ? '↩ ' : '→ ') + lab(f).trim() + ' za ' + this._left(f.arrival - now) + ships(f)).join('\n') + (li ? '\nLit ze skanera: ' + this._k(li) + ' / dobę (skaner do poz. ' + sc + ')' : '') }
-                : { v: '—', s: 'brak misji w locie' + (li ? ' · lit ' + this._k(li) + '/d' : '') + (sc ? ' · skaner ' + sc : '') }; } catch (e) { D.anom = { v: '—', s: 'brak danych' }; }
-        try { const An = App.Features.Anom, st = this._cached('anomLog', 4000, () => An && An.logStats ? An.logStats(1) : null), d = D.anom;
-            if (d) { if (st && st.n) { const pr = [['M', st.m], ['K', st.c], ['D', st.d], ['lit', st.li]].filter(x => x[1] > 0).map(x => x[0] + ' ' + this._k(x[1])), sh = Object.keys(st.ships || {}).reduce((a, k) => a + st.ships[k], 0);
-                    d.s2 = 'łup 24 h: ' + (pr.join(' · ') || 'brak surowców') + (sh ? ' · statki ' + this._k(sh) : '') + ' · ' + st.n + ' misji'; d.tip = (d.tip ? d.tip + '\n' : '') + 'Łup z ostatniej doby (' + st.n + ' misji): ' + (pr.join(', ') || 'brak surowców') + (sh ? ', statki ' + sh : ''); }
-                else d.s2 = 'łup 24 h: otwórz MSA › Przegląd misji, żeby zapisać nagrody'; } } catch (e) { /* brak dziennika */ }
         D.imperium = this._cached('imperium', 4000, () => { let r; const PL = App.PlanetList;
         try { const R = App.EmpireData.records(), t ={ m: 0, c: 0, d: 0 }; let full = 0; if (PL) PL._Rc = R;
             const ids = App.Storage.get('ogc_planet_ids', {}) || {}, known = Object.keys(ids).some(k => !/m$/.test(k));   // [v54.990] tylko planety z aktualnej listy (jak suma Imperium)
@@ -101,7 +90,6 @@ App.Dash = {
         if (k === 'floty' || k === 'hostile') return !App.Storage.getBool('ogc_hide_fleet', false);
         if (k === 'wydarz') { const eb = App.State.ui && App.State.ui.eventBadge; return !!(eb && eb.style.display !== 'none' && !App.Storage.getBool('ogc_events_hidden', false)); }
         if (k === 'zwrot') return !!(App.Features.Amort && App.Features.Amort.isOpen());
-        if (k === 'anom') return !!(App.Features.Anom && App.Features.Anom.isOpen());
         if (k === 'ekspe') return vis(document.getElementById('ogc-expe-popup'));
         if (k === 'punkty') { const x = document.getElementById('ogc-acct-popup'); return !!(x && x.style.display === 'block'); }
         return false;
@@ -223,7 +211,6 @@ App.Dash = {
         if (k === 'floty') { this._btn('ogc-fleet-toolbar-btn'); if (!open) { const h = document.getElementById('ogc-fleet-header'); if (h) h.scrollIntoView({ block: 'nearest' }); } }
         else if (k === 'wydarz') this._btn('ogc-news-toolbar-btn');
         else if (k === 'zwrot') this._btn('ogc-amort-btn-tb');
-        else if (k === 'anom') this._btn('ogc-anom-btn-tb');
         else if (k === 'ekspe') this._btn('ogc-expe-btn-tb');
         else if (k === 'punkty') { if (App.UI.openAccountPopup) App.UI.openAccountPopup(); }
         else if (k === 'budowa') k = 'imperium';   // [55.022] W budowie jest w sekcji Imperium surowce (Stan)

@@ -12,12 +12,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run release
       - run: |
           VERSION=$(sed -n 's|^// @version[[:space:]]*||p' dist/OGame-MultiTool.user.js | tr -d '\r')
           test "$GITHUB_REF_NAME" = "v$VERSION"
           (cd extension/dist/chromium && zip -qr ../../../dist/OGame-MultiTool-extension.zip .)
-      - run: gh release create "$GITHUB_REF_NAME" dist/OGame-MultiTool.user.js dist/OGame-MultiTool.meta.js dist/OGame-MultiTool-extension.zip --generate-notes --draft
+      - run: gh release create "$GITHUB_REF_NAME" dist/OGame-MultiTool.user.js dist/OGame-MultiTool.greasyfork.user.js dist/OGame-MultiTool.meta.js dist/OGame-MultiTool-extension.zip --generate-notes --draft
         env:
           GH_TOKEN: ${{ github.token }}

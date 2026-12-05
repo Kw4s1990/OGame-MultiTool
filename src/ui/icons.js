@@ -20,7 +20,7 @@ App.Icons = {
         const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => { const p = n.parentElement; if (!p || SKIP.test(p.tagName) || p instanceof SVGElement || p.classList.contains('ogc-ic-t') || p.closest('[data-noic]')) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; } });
         while (w.nextNode()) list.push(w.currentNode); list.forEach(n => { try { this._node(n); } catch (_) { /* węzeł usunięty w międzyczasie */ } });
     },
-    ROOTS: ['#customOgamePanelFull', '#ogc-dash', '#ogc-map', '#ogc-amort', '#ogc-anom', '#ogc-rem'],
+    ROOTS: ['#customOgamePanelFull', '#ogc-dash', '#ogc-map', '#ogc-amort', '#ogc-rem'],
     run: function() { this.ROOTS.forEach(sel => { document.querySelectorAll(sel).forEach(r => this.sweep(r)); }); },
     init: function() {
         if (this._on || App.Storage.getRaw('ogc_icons', 'true') === 'false') return; this._on = true;   // wyłączenie: ogc_icons = false (wtedy zostają emoji)

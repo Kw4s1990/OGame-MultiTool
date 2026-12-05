@@ -83,7 +83,6 @@ App.Network = {
     // Launcher setup — po initUI żeby panel już istniał
     setTimeout(() => App.Features.Launcher.setup(), 100);
     setTimeout(() => { try { App.Features.Amort.setup(); } catch (eAm) { App.Logger.error('Amort.setup', eAm); } }, 150);   // [v54.855]
-    setTimeout(() => { try { App.Features.Anom.setup(); } catch (eAn) { App.Logger.error('Anom.setup', eAn); } }, 160);    // [v54.870] moduł Anomalie
     setTimeout(() => { try { App.Sync.setup(); } catch (eSy) { App.Logger.error('Sync.setup', eSy); } }, 165);    // [55.119] synchronizacja między urządzeniami
     setTimeout(() => { try { App.Features.Amort.planSetup(); } catch (ePl) { App.Logger.error('Amort.planSetup', ePl); } }, 170);   // [v54.874] czasy budowy z gry
     setTimeout(() => { try { App.TbGroups.setup(); } catch (eTg) { App.Logger.error('TbGroups.setup', eTg); } }, 170);   // [v54.987] belka w grupach

@@ -3,7 +3,7 @@ App.Layouts = {
     WIN: function() {
         const F = App.Features, P = App.WinPin, op = {}; (P.W || []).forEach(w => { op[w.k] = w.open; });
         return App.WinFrame.W.map(w => ({ k: w.k, sel: w.sel, close: w.close,
-            open: w.k === 'amort' ? () => F.Amort && F.Amort.open() : w.k === 'anom' ? () => F.Anom && F.Anom.open() : op[w.k] }));
+            open: w.k === 'amort' ? () => F.Amort && F.Amort.open() : op[w.k] }));
     },
     list: function() { const a = App.Storage.get(this.KEY, []); return Array.isArray(a) ? a : []; },
     _box: function(el) { const r = el.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), wd: Math.round(r.width), h: Math.round(r.height) }; },
@@ -29,8 +29,8 @@ App.Layouts = {
             const el = document.querySelector(x.sel), vis = !!(el && App.WinPin._vis(el)), b = want[x.k];
             if (vis && !b) { const c = el.querySelector(x.close); if (c) c.click(); return; }
             if (!b) return; if (!vis && x.open) { try { x.open(); } catch (e) { App.Logger.error('Layouts.open ' + x.k, e); } }
-            setTimeout(() => { const e2 = document.querySelector(x.sel); if (!e2) return; this._place(e2, b, x.k === 'amort' || x.k === 'anom');
-                if (x.k === 'amort' || x.k === 'anom') { App.Storage.set('ogc_' + x.k + '_pos', { l: e2.style.left, t: e2.style.top }); App.Storage.set('ogc_' + x.k + '_size', { w: e2.offsetWidth, h: e2.offsetHeight }); }
+            setTimeout(() => { const e2 = document.querySelector(x.sel); if (!e2) return; this._place(e2, b, x.k === 'amort');
+                if (x.k === 'amort') { App.Storage.set('ogc_' + x.k + '_pos', { l: e2.style.left, t: e2.style.top }); App.Storage.set('ogc_' + x.k + '_size', { w: e2.offsetWidth, h: e2.offsetHeight }); }
                 else App.WinPin.set(x.k, { l: e2.style.left, t: e2.style.top }); }, 250);
         });
         const D = App.Detach; if (D) { const wd = {}; (L.d || []).forEach(x => { wd[x.k] = x; });
