@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.325 – Zbierz / skrót Q: ładunek w kroku 2 floty nie zostaje pusty
+- Po wypełnieniu floty w kroku 1 (Zbierz, skrót Q) skrypt przez 3 s od wejścia w krok 2 pilnuje ładunku: jeśli jest pusty, a statki są wybrane, uzupełnia go jak skrót A (kolejność z ustawień Zbierz, limity zasobów i paliwa). Jednorazowo na wejście w krok 2, ręcznych zmian potem nie nadpisuje.
+- Test regresji `tests/browser/regress-cargo.mjs` (sztuczny obiekt floty zerujący ładunek w kroku 2, bez ruchu sieciowego). Przyczyna po stronie prawdziwej gry nie została jeszcze potwierdzona na żywym koncie.
+
 ## 55.324 – Tabelka kosztów mieści się w oknie szczegółów (wygląd jak w OGL)
 - Gdy panel kosztów nie mieści się w pionie (np. zakładka Badania), przechodzi w tryb kompaktowy (komórki 18 px, w razie potrzeby 15 px, stopka w jednym wierszu), żeby wiersz MSU oraz czas / energia / „kiedy stać” były widoczne. Przy dużym oknie wygląd bez zmian.
 - Test regresji `tests/browser/regress-costpanel.mjs` (sztuczne okno szczegółów, bez ruchu sieciowego).
