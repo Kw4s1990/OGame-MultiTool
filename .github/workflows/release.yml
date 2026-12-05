@@ -22,11 +22,3 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" dist/OGame-MultiTool.user.js dist/OGame-MultiTool.greasyfork.user.js dist/OGame-MultiTool.meta.js dist/OGame-MultiTool-extension.zip --generate-notes --draft
         env:
           GH_TOKEN: ${{ github.token }}
-      # Stały adres dla synchronizacji Greasy Fork: gałąź `greasyfork` z jednym plikiem (wariant mieszczący się w limicie znaków).
-      - name: Publikuj wariant Greasy Fork na gałęzi greasyfork
-        run: |
-          TMP=$(mktemp -d); cp dist/OGame-MultiTool.greasyfork.user.js "$TMP/OGame-MultiTool.user.js"
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan greasyfork-publish; git rm -rf --quiet .
-          cp "$TMP/OGame-MultiTool.user.js" .; git add OGame-MultiTool.user.js
-          git commit -q -m "Greasy Fork $GITHUB_REF_NAME"; git push -f origin HEAD:refs/heads/greasyfork
