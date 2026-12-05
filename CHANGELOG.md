@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.324 – Tabelka kosztów mieści się w oknie szczegółów (wygląd jak w OGL)
+- Gdy panel kosztów nie mieści się w pionie (np. zakładka Badania), przechodzi w tryb kompaktowy (komórki 18 px, w razie potrzeby 15 px, stopka w jednym wierszu), żeby wiersz MSU oraz czas / energia / „kiedy stać” były widoczne. Przy dużym oknie wygląd bez zmian.
+- Test regresji `tests/browser/regress-costpanel.mjs` (sztuczne okno szczegółów, bez ruchu sieciowego).
+
 ## 55.323 – Limit statków działa też po kliknięciu liczby statków
 - Limiter statków (Limit statków ON) przycinał liczbę do `ilość − limit` tylko po „Zaznacz wszystkie statki”. Teraz robi to także po kliknięciu liczby / obrazka statku, po ręcznym wpisaniu i przy „Dalej”. Przykład: 12 804 DT i limit 2 200 → najwyżej 10 604.
 - Test regresji `tests/browser/regress-limiter.mjs` (sztuczna strona floty, bez ruchu sieciowego).
