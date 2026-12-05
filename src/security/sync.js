@@ -21,7 +21,12 @@ App.Sync = {
     //   Stare konto z localStorage przenosi się samo przy pierwszym odczycie. Bez GM_* (np. testy) zostaje localStorage.
     _gm: function() { return typeof GM_getValue === 'function' && typeof GM_setValue === 'function'; },
     _acctOk: function(a) { return !!(a && typeof a === 'object' && a.aid && a.wt && a.k); },
+    //   [A2] W rozszerzeniu (MT_SYNC) klucz i token zostają w sejfie service workera. Tutaj jest tylko { name, aid: odcisk konta } —
+    //   „aid” w tym obiekcie to odcisk (nie prawdziwy identyfikator) i służy wyłącznie do rozpoznania konta w meta.
+    _R: function() { return typeof MT_SYNC !== 'undefined' && MT_SYNC ? MT_SYNC : null; },
+    _ra: null,
     acct: function() {
+        if (this._R()) return this._ra;
         let a = null;
         if (this._gm()) { try { const r = GM_getValue(this.ACCT_KEY, ''); a = r ? JSON.parse(r) : null; } catch (_) { a = null; } }
         if (this._acctOk(a)) return a;
@@ -30,6 +35,7 @@ App.Sync = {
         return a;
     },
     _acctSet: function(a) {
+        if (this._R()) { this._ra = a ? { name: a.name, aid: a.aid } : null; if (!a) this._R().call('logout'); return; }
         try { if (this._gm()) { if (a) GM_setValue(this.ACCT_KEY, JSON.stringify(a)); else if (typeof GM_deleteValue === 'function') GM_deleteValue(this.ACCT_KEY); else GM_setValue(this.ACCT_KEY, ''); localStorage.removeItem(this.ACCT_KEY); return; } } catch (_) { /* wracam do localStorage */ }
         if (a) App.Storage.set(this.ACCT_KEY, a); else localStorage.removeItem(this.ACCT_KEY);
     },
@@ -49,6 +55,18 @@ App.Sync = {
             catch (e) { no(new Error('Brak połączenia z serwerem synchronizacji')); }
         });
     },
+    // pobranie i zapis zaszyfrowanych danych: lokalnie (userscript) albo przez sejf rozszerzenia — wynik ma ten sam kształt { status, j, blob }
+    _viaVault: async function(op, args) { const r = await this._R().call(op, args); if (r.error) throw new Error(r.error); return r; },
+    _get: async function(a) {
+        if (this._R()) return this._viaVault('get');
+        const g = await this.req('/s/get', { aid: a.aid, wt: a.wt }); if (g.status === 200) g.blob = await this.open(a, g.j); return g;
+    },
+    _put: async function(a, base, obj) {
+        if (this._R()) return this._viaVault('put', { base: base, blob: obj });
+        const sl = await this.seal(a, obj); if (sl.ct.length > 1200000) throw new Error('Za dużo danych do synchronizacji (' + Math.round(sl.ct.length / 1024) + ' KB)');
+        return this.req('/s/put', { aid: a.aid, wt: a.wt, base: base, iv: sl.iv, ct: sl.ct });
+    },
+    _del: function(a) { return this._R() ? this._viaVault('del') : this.req('/s/del', { aid: a.aid, wt: a.wt }); },
     // nazwa + hasło → { aid, wt, k } (k = klucz AES, base64); hasło nigdzie nie jest zapisywane
     derive: async function(name, pass) {
         const enc = new TextEncoder(), base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
@@ -115,20 +133,19 @@ App.Sync = {
         const alive = () => { const c = this.acct(); return !!c && c.aid === a.aid; };   // wylogowanie w trakcie cyklu przerywa zapis
         try {
             for (let n = 0; n < 4; n++) {
-                const m = this.meta(), d = this.detect(m), g = await this.req('/s/get', { aid: a.aid, wt: a.wt });
+                const m = this.meta(), d = this.detect(m), g = await this._get(a);
                 if (!alive()) return;
                 if (g.status === 403 || g.status === 404) { this._retryAt = Date.now() + 6 * 3600000; throw new Error('Konto nie istnieje albo hasło zostało zmienione — wyloguj się i zaloguj ponownie'); }
                 if (g.status !== 200) throw new Error(g.j.error || 'Błąd serwera (' + g.status + ')');
                 if (g.j.now > 0) this._off = g.j.now - Date.now();
-                const blob = await this.open(a, g.j), ctx = this._ctx(), all = blob && blob.ctx && typeof blob.ctx === 'object' ? blob.ctx : {};
+                const blob = g.blob, ctx = this._ctx(), all = blob && blob.ctx && typeof blob.ctx === 'object' ? blob.ctx : {};
                 const first = !m.init, res = this.merge(m, all[ctx] || {}, d.cur, first); all[ctx] = res.out;
                 const oldEx = blob.exp && blob.exp[ctx] || null, ex = this.expMerge(oldEx), expAll = blob.exp && typeof blob.exp === 'object' ? blob.exp : {}; expAll[ctx] = ex.out; res.applied += ex.applied;
                 const cut = this._dayOf((Date.now() - 3 * 86400000) / 1000); Object.keys(expAll).forEach(c => { if (c !== ctx && (!expAll[c] || !(expAll[c].day >= cut))) delete expAll[c]; });   // stare sekcje ekspedycji z innych kontekstów
                 this._saveMeta(m);   // wartości przyjęte z serwera są od razu „znane” — po nieudanym zapisie nie wrócą jako lokalna edycja
                 const same = JSON.stringify(res.out) === JSON.stringify(blob.ctx && blob.ctx[ctx] || {}) && JSON.stringify(ex.out) === JSON.stringify(oldEx);
                 if (same && !force && g.j.rev === m.rev) { m.init = true; m.last = Date.now(); this._saveMeta(m); this._last = m.last; this._fails = 0; this._retryAt = 0; this._ok(res.applied); return; }
-                const sl = await this.seal(a, { v: 1, ctx: all, exp: expAll }); if (sl.ct.length > 1200000) throw new Error('Za dużo danych do synchronizacji (' + Math.round(sl.ct.length / 1024) + ' KB)');
-                const p = await this.req('/s/put', { aid: a.aid, wt: a.wt, base: g.j.rev, iv: sl.iv, ct: sl.ct }); if (!alive()) return;
+                const p = await this._put(a, g.j.rev, { v: 1, ctx: all, exp: expAll }); if (!alive()) return;
                 if (p.status === 409) continue;
                 if (p.status !== 200) throw new Error(p.j.error || 'Błąd zapisu (' + p.status + ')');
                 m.init = true; m.rev = p.j.rev; m.last = Date.now(); this._saveMeta(m); this._last = m.last; this._fails = 0; this._retryAt = 0; this._ok(res.applied); return;
@@ -193,7 +210,7 @@ App.Sync = {
                 ,
                 (act, m, b) => { if (act === 'cat') { const o = App.Storage.get(me.CATS_KEY, null) || {}, c = b.getAttribute('data-c'); o[c] = !!b.checked; App.Storage.set(me.CATS_KEY, o); me._refresh(); if (b.checked) me.cycle(true); } else if (act === 'now') { me.cycle(true); } else if (act === 'toggle') { App.Storage.setRaw('ogc_sync_on', on ? 'false' : 'true'); me._refresh(); m.remove(); me.dialog(); if (!on) me.cycle(); }
                     else if (act === 'out') { me._acctSet(null); localStorage.removeItem(me.META_KEY); me.state = 'off'; me._refresh(); m.remove(); }
-                    else if (act === 'del') { if (!confirm('Usunąć konto synchronizacji z serwera? Dane na tym urządzeniu zostaną. Tej operacji nie da się cofnąć.')) return; me.req('/s/del', { aid: a.aid, wt: a.wt }).then(r => { if (r.status !== 200) throw new Error(r.j.error || 'Błąd serwera'); me._acctSet(null); localStorage.removeItem(me.META_KEY); me.state = 'off'; me._refresh(); m.remove(); }).catch(er => { const i = document.getElementById('ogc-sync-info'); if (i) i.textContent = 'Nie udało się usunąć konta: ' + er.message; }); } });
+                    else if (act === 'del') { if (!confirm('Usunąć konto synchronizacji z serwera? Dane na tym urządzeniu zostaną. Tej operacji nie da się cofnąć.')) return; me._del(a).then(r => { if (r.status !== 200) throw new Error(r.j.error || 'Błąd serwera'); me._acctSet(null); localStorage.removeItem(me.META_KEY); me.state = 'off'; me._refresh(); m.remove(); }).catch(er => { const i = document.getElementById('ogc-sync-info'); if (i) i.textContent = 'Nie udało się usunąć konta: ' + er.message; }); } });
             narrow(document.getElementById('ogc-dash-dlg'));
             return;
         }
@@ -218,12 +235,13 @@ App.Sync = {
         if (reg && pass !== q('ogc-sy-pass2')) return er('Hasła nie są takie same.');
         if (this._working) return; this._working = true; if (go) go.textContent = 'Chwileczkę…'; er('');
         try {
-            const k = await this.derive(name, pass), a = { name: name, aid: k.aid, wt: k.wt, k: k.k };
+            const R = this._R(), k = R ? null : await this.derive(name, pass), a = R ? { name: name } : { name: name, aid: k.aid, wt: k.wt, k: k.k }; let r;   // w rozszerzeniu hasło idzie do sejfu, a z niego wraca tylko odcisk konta
             if (reg) { const m0 = this.meta(), d = this.detect(m0), ctx = {}; ctx[this._ctx()] = Object.keys(d.cur).reduce((o, x) => { o[x] = { t: m0.t[x] || Date.now(), v: d.cur[x] }; return o; }, {});
-                const sl = await this.seal(a, { v: 1, ctx: ctx }), r = await this.req('/s/new', { aid: a.aid, wt: a.wt, iv: sl.iv, ct: sl.ct });
+                const pl = { v: 1, ctx: ctx }; r = R ? await this._viaVault('register', { name: name, pass: pass, blob: pl }) : await this.req('/s/new', Object.assign({ aid: a.aid, wt: a.wt }, await this.seal(a, pl)));
                 if (r.status === 409) throw new Error('Konto o takiej nazwie i haśle już istnieje — zaloguj się.'); if (r.status !== 200) throw new Error(r.j.error || 'Błąd serwera (' + r.status + ')');
                 this._saveMeta({ init: true, h: m0.h, t: m0.t, rev: r.j.rev, last: Date.now() }); }
-            else { const r = await this.req('/s/get', { aid: a.aid, wt: a.wt }); if (r.status === 403 || r.status === 404) throw new Error('Nazwa albo hasło są błędne.'); if (r.status !== 200) throw new Error(r.j.error || 'Błąd serwera (' + r.status + ')'); await this.open(a, r.j); localStorage.removeItem(this.META_KEY); }
+            else { r = R ? await this._viaVault('login', { name: name, pass: pass }) : await this.req('/s/get', { aid: a.aid, wt: a.wt }); if (r.status === 403 || r.status === 404) throw new Error('Nazwa albo hasło są błędne.'); if (r.status !== 200) throw new Error(r.j.error || 'Błąd serwera (' + r.status + ')'); if (!R) await this.open(a, r.j); localStorage.removeItem(this.META_KEY); }
+            if (R) a.aid = r.fp;
             this._acctSet(a); App.Storage.setRaw('ogc_sync_on', 'true'); m.remove(); this._setState('on'); this.cycle(true);
         } catch (e) { er(String(e && e.message || e)); if (go) go.textContent = reg ? 'Załóż konto' : 'Zaloguj'; }
         finally { this._working = false; }
@@ -236,6 +254,7 @@ App.Sync = {
     setup: function() {
         const go = () => { if (this.chip()) { this._refresh(); return true; } return false; };
         if (!go()) { let n = 0; const iv = setInterval(() => { if (go() || ++n > 30) clearInterval(iv); }, 500); }
+        if (this._R()) this._R().call('status').then(st => { this._ra = st && st.logged ? { name: st.name, aid: st.fp } : null; this._refresh(); });
         const m = this.meta(); this._last = m.last || 0;
         setTimeout(() => { if (this.acct() && App.Storage.getBool('ogc_sync_on', true)) this.cycle(); }, 4000);
         namedInterval('Sync.tick', () => { try { this.tick(); } catch (e) { App.Logger.error('Sync.tick', e); } }, this.TICK);
