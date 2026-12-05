@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.326 – Zbierz / ekspedycje: wejście w inną zakładkę anuluje akcję
+- Kolejka Zbierz / ekspedycji (`ogc_gp_chain`) i wypełnianie floty (`ogc_fill_dispatch`) są czyszczone, gdy wczytana strona nie jest stroną floty. Wcześniej akcja czekała do godziny i wznawiała się po powrocie do floty, także po wejściu w np. Obronę.
+- Test regresji `tests/browser/regress-chain.mjs` (bez ruchu sieciowego); na stronie floty kolejka nadal działa.
+
 ## 55.325 – Zbierz / skrót Q: ładunek w kroku 2 floty nie zostaje pusty
 - Po wypełnieniu floty w kroku 1 (Zbierz, skrót Q) skrypt przez 3 s od wejścia w krok 2 pilnuje ładunku: jeśli jest pusty, a statki są wybrane, uzupełnia go jak skrót A (kolejność z ustawień Zbierz, limity zasobów i paliwa). Jednorazowo na wejście w krok 2, ręcznych zmian potem nie nadpisuje.
 - Test regresji `tests/browser/regress-cargo.mjs` (sztuczny obiekt floty zerujący ładunek w kroku 2, bez ruchu sieciowego). Przyczyna po stronie prawdziwej gry nie została jeszcze potwierdzona na żywym koncie.

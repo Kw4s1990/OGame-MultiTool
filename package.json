@@ -1,6 +1,6 @@
 {
   "name": "ogame-multitool",
-  "version": "55.325.0",
+  "version": "55.326.0",
   "private": true,
   "description": "OGame MultiTool \u2013 modular source and browser extension",
   "repository": {
@@ -16,7 +16,7 @@
     "build:all": "npm run build && npm run build:extension",
     "test": "node --test tests/*.test.mjs",
     "test:baseline": "node tools/verify-baseline.mjs",
-    "test:browser": "node tests/browser/smoke.mjs && node tests/browser/regress-cargo.mjs",
+    "test:browser": "node tests/browser/smoke.mjs && node tests/browser/regress-chain.mjs",
     "release": "node tools/build.mjs --github && node tools/build-extension.mjs"
   },
   "devDependencies": {
