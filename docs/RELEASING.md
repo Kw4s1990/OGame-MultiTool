@@ -8,7 +8,7 @@
 ## Wydanie
 1. PR do `develop` ze zmianą wersji przechodzi CI i zostaje scalony.
 2. Workflow **Release** (po pushu do `develop`) sprawdza, czy wydanie `vX.Y` już istnieje. Jeśli nie, uruchamia testy i `npm run release`, po czym tworzy **szkic** wydania z plikami: `OGame-MultiTool.user.js` (pełny, adresy GitHub), `OGame-MultiTool.greasyfork.user.js` (bez komentarzy, mieści się w limicie Greasy Fork), `OGame-MultiTool.meta.js`, `OGame-MultiTool-extension.zip`.
-3. Otwórz szkic w https://github.com/Kw4s1990/OGame-MultiTool/releases, sprawdź pliki i kliknij **Publish release**. GitHub tworzy wtedy tag i wysyła zdarzenie *release* do webhooka Greasy Fork, który pobiera `…/releases/latest/download/OGame-MultiTool.greasyfork.user.js`.
+3. Otwórz szkic w https://github.com/Kw4s1990/OGame-MultiTool/releases, sprawdź pliki i kliknij **Publish release**. GitHub tworzy wtedy tag, a workflow wrzuca plik na gałąź `greasyfork` (`OGame-MultiTool.user.js`); push uruchamia webhook Greasy Fork, który pobiera `https://raw.githubusercontent.com/Kw4s1990/OGame-MultiTool/greasyfork/OGame-MultiTool.user.js`.
 
 ## Gdzie co trafia
 | Odbiorca | Plik | Skąd |
