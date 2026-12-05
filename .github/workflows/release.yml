@@ -1,9 +1,16 @@
 name: Release
+# Szkic wydania powstaje sam, gdy na `develop` trafi wersja, której jeszcze nie ma w wydaniach (nie trzeba ręcznie zakładać tagu).
+# Tag `vX.Y` GitHub tworzy przy kliknięciu „Publish release”; to zdarzenie wywołuje też webhook Greasy Fork (typ release).
 on:
   push:
+    branches: [develop]
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: ubuntu-24.04
@@ -12,13 +19,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --ignore-scripts
-      - run: npm test
-      - run: npm run release
-      - run: |
-          VERSION=$(sed -n 's|^// @version[[:space:]]*||p' dist/OGame-MultiTool.user.js | tr -d '\r')
-          test "$GITHUB_REF_NAME" = "v$VERSION"
+      - name: Wersja i czy wydanie już istnieje
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's|^// @version[[:space:]]*||p' src/core/bootstrap.js | tr -d '\r')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -qx "v$VERSION"; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.v.outputs.exists == 'false'
+        run: npm ci --ignore-scripts
+      - if: steps.v.outputs.exists == 'false'
+        run: npm test
+      - if: steps.v.outputs.exists == 'false'
+        run: npm run release
+      - if: steps.v.outputs.exists == 'false'
+        run: |
+          VERSION='${{ steps.v.outputs.version }}'
+          test "$(sed -n 's|^// @version[[:space:]]*||p' dist/OGame-MultiTool.user.js | tr -d '\r')" = "$VERSION"
           (cd extension/dist/chromium && zip -qr ../../../dist/OGame-MultiTool-extension.zip .)
-      - run: gh release create "$GITHUB_REF_NAME" dist/OGame-MultiTool.user.js dist/OGame-MultiTool.greasyfork.user.js dist/OGame-MultiTool.meta.js dist/OGame-MultiTool-extension.zip --generate-notes --draft
+      - if: steps.v.outputs.exists == 'false'
+        run: gh release create "v${{ steps.v.outputs.version }}" dist/OGame-MultiTool.user.js dist/OGame-MultiTool.greasyfork.user.js dist/OGame-MultiTool.meta.js dist/OGame-MultiTool-extension.zip --target "$GITHUB_SHA" --generate-notes --draft
         env:
           GH_TOKEN: ${{ github.token }}

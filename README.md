@@ -37,6 +37,6 @@ Nie dodawaj danych kont, sekretów, raportów diagnostycznych ani profilu przegl
 Pełny skrypt przekracza limit Greasy Fork (2 097 152 znaków), dlatego wydanie zawiera wariant bez komentarzy (`npm run build:greasyfork`, plik `OGame-MultiTool.greasyfork.user.js`). Synchronizacja przez webhook typu *release*: w repo Settings → Webhooks dodaj webhook z adresem i secretem ze strony Greasy Fork (JSON, zdarzenie **Releases**), a w Admin skryptu ustaw adres `https://github.com/Kw4s1990/OGame-MultiTool/releases/latest/download/OGame-MultiTool.greasyfork.user.js`. Workflow tworzy wydanie jako szkic; po „Publish release” Greasy Fork pobiera plik. W opisie skryptu podaj link do tego repo jako źródło czytelnego kodu.
 
 ## Dokumentacja
-[Architektura](ARCHITECTURE.md) · [Bezpieczeństwo](SECURITY.md) · [Plan migracji](ROADMAP.md) · [Testy](docs/TESTING.md).
+[Architektura](ARCHITECTURE.md) · [Bezpieczeństwo](SECURITY.md) · [Plan migracji](ROADMAP.md) · [Wydawanie](docs/RELEASING.md) · [Testy](docs/TESTING.md).
 
 Licencja MIT zgodna z metadanymi oryginalnego skryptu; zachowano informacje o autorze i wkładzie innych osób.

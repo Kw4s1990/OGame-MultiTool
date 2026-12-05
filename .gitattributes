@@ -4,3 +4,4 @@ baseline/*.js -text
 # Preserve source bytes for reproducible builds
 src/**/*.js -text
 baseline/*.js -text
+CHANGELOG.md merge=union
