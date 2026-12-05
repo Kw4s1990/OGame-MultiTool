@@ -16,7 +16,7 @@
     "build:all": "npm run build && npm run build:extension",
     "test": "node --test tests/*.test.mjs",
     "test:baseline": "node tools/verify-baseline.mjs",
-    "test:browser": "node tests/browser/smoke.mjs && node tests/browser/regress-chain.mjs",
+    "test:browser": "node tests/browser/smoke.mjs && node tests/browser/regress-limiter.mjs && node tests/browser/regress-costpanel.mjs && node tests/browser/regress-cargo.mjs && node tests/browser/regress-chain.mjs",
     "release": "node tools/build.mjs --github && node tools/build-extension.mjs"
   },
   "devDependencies": {
