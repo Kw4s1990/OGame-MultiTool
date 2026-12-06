@@ -1,5 +1,8 @@
 # Changelog
 
+## 55.331 – Szybsze otwieranie listy lotów
+- Lista MT wyświetla loty od razu po otwarciu panelu Zdarzenia, także po odświeżeniu i zmianie zakładki.
+
 ## 55.330 – Tabelka kosztów: wszystkie zakładki z budową
 - Stopka tabelki w trybie kompaktowym zawsze się zawija (chipy czasu / energii / „kiedy stać” nie wystają poza wąski panel, np. obok „Wystartuj z AM” w Formie życia).
 - Nowy, najciaśniejszy stopień `cmp3` dla bardzo niskiego okna szczegółów.
