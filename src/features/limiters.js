@@ -61,7 +61,7 @@ App.Limiters = {
         });
         const brf = active ? (document.querySelector('#fleet2 #briefing') || document.getElementById('consumption')?.closest('ul')) : null;
         const resHost = visible(brf) && visible(document.getElementById('metal')) ? (brf.tagName === 'UL' ? brf.parentElement : brf) : null;
-        const shipHost = hasShips && !resHost ? f1 : null;
+        const shipHost = hasShips && !resHost ? (f1.querySelector('#civilships') || f1) : null;   /* wolne miejsce pod statkami cywilnymi; bez niego — dół kroku 1 */
         const reconcile = (id, host, inner) => {
             const existing = document.getElementById(id);
             if (!host) { if (existing) existing.remove(); return; }

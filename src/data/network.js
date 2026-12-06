@@ -92,6 +92,7 @@ App.Network = {
     setTimeout(() => { try { App.Keys.setup(); } catch (eKy) { App.Logger.error('Keys.setup', eKy); } }, 120);   // [55.151] skróty klawiszowe
     setTimeout(() => { try { App.GalTags.setup(); } catch (eGt) { App.Logger.error('GalTags.setup', eGt); } }, 900);
     setTimeout(() => { try { App.GalCard.setup(); } catch (eGc) { App.Logger.error('GalCard.setup', eGc); } }, 950);   // [55.180] karta gracza (API gry)
+    setTimeout(() => { try { App.HsDelta.setup(); } catch (eHd) { App.Logger.error('HsDelta.setup', eHd); } }, 960);   /* [55.333] przyrost punktów w rankingu */
     setTimeout(() => { try { App.GalMap.setup(); } catch (eGm) { App.Logger.error('GalMap.setup', eGm); } }, 800);   // [55.195] widok galaktyki w mapie planet
     setTimeout(() => { try { App.ExpeMark.setup(); } catch (eEm) { App.Logger.error('ExpeMark.setup', eEm); } }, 400);   // [55.201] oznaczenia wysokich wyników w wiadomościach
     setTimeout(() => { try { App.CostPanel.setup(); } catch (eCp) { App.Logger.error('CostPanel.setup', eCp); } }, 300);   // [55.199] panel kosztów i braków w oknie budowy

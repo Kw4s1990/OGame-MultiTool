@@ -55,6 +55,7 @@
   "src/features/limiters.js",
   "src/features/galaxy-tags.js",
   "src/ui/galaxy-card.js",
+  "src/ui/highscore-delta.js",
   "src/features/gate.js",
   "src/ui/mini-stats.js",
   "src/ui/galaxy-map.js",

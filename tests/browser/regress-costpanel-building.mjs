@@ -8,7 +8,9 @@ try {
     const h = await hdr(page); assert.equal(h[0], '16', 'pierwsza kolumna = aktualny poziom (w budowie 16)'); assert.match(h[1], /^16\s+17$/, 'w budowie: bieżący 16, następny 17');
     assert.equal(await bld(page), true, 'znacznik „w budowie”');
     // strzałka „<” (2×): koszt poziomu 15 w lewym kafelku, kolumna „16 → 15” = zera (poniesione)
-    for (let i = 0; i < 2; i++) { await page.click('.ogc-act i[data-a="prev"]'); await page.waitForTimeout(200); }
+    const d0 = (await need(page))[0]; assert.notEqual(d0[0], d0[1], 'pierwsza kolumna = koszt OBECNEGO poziomu, różny od kosztu następnego: ' + JSON.stringify(d0));   // [55.333]
+    await page.click('.ogc-act i[data-a="prev"]'); await page.waitForTimeout(200); assert.equal((await need(page))[0][0], d0[0], 'jeden krok „<” pokazuje ten sam koszt obecnego poziomu');
+    await page.click('.ogc-act i[data-a="prev"]'); await page.waitForTimeout(200);
     const h2 = await hdr(page); assert.equal(h2[0], '15', 'po „<” kolumna pokazuje poziom 15'); assert.match(h2[1], /^16\s+15$/);
     const n = (await need(page))[0]; assert.match(n[0], /^6,55/, 'poziom 15 kosztował 6,55M metalu'); assert.equal(n[1], '0', 'kolumna poniesionych kosztów = 0'); assert.equal(await page.evaluate(() => !!document.querySelector('#ogc-cp .r .c.ok')), true, 'znaczek ✓ (nic nie brakuje)');
     assert.deepEqual(errors, []); await page.close(); }

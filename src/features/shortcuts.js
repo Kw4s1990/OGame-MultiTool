@@ -216,7 +216,7 @@ App.Keys = {
             const onP = id => ((fd.shipsOnPlanet || []).find(x => String(x.id) === String(id)) || {}).number || 0, pg = fd.currentPage || 'fleet1'; let miss = 0;
             if (pg === 'fleet1') {
                 if (typeof fd.resetShips === 'function') { try { fd.resetShips(); } catch (_) { /* dalej */ } }
-                let set = 0; P.ships.forEach(x => { const want = +x.number || 0, n = Math.min(want, onP(x.id)); if (n > 0) { this._selShip(fd, x.id, n); set++; } if (n < want) miss++; });
+                let set = 0, cut = 0; P.ships.forEach(x => { const want = +x.number || 0, lim = (App.GoalPlus._limFor(x.id) || {}).ship || 0, n = Math.min(want, Math.max(0, onP(x.id) - lim)); if (n > 0) { this._selShip(fd, x.id, n); set++; } if (lim && n < Math.min(want, onP(x.id))) cut++; else if (n < want) miss++; });   // [55.333] limit statków (zostaw N na planecie) obowiązuje też przy „P”
                 if (!set) { note('⌨ P: na tej planecie nie ma statków z ostatnio wysłanej floty.'); return; }
             }
             const T = P.t; try {
@@ -229,6 +229,7 @@ App.Keys = {
             } catch (_) { /* cel i resztę ustawisz ręcznie */ }
             if (typeof fd.refresh === 'function') { try { fd.refresh(); } catch (_) { /* odświeży się samo */ } }
             this._focusGo(fd);
+            if (cut) note('⌨ P: liczba statków skrócona do limitu (część zostaje na planecie).');
             if (miss) note('⌨ P: część statków z ostatniej floty jest poza tą planetą — zaznaczono dostępne.');
         });
     },
