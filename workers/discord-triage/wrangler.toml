@@ -1,0 +1,10 @@
+name = "mt-discord"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+GITHUB_REPOSITORY = "Kw4s1990/OGame-MultiTool"
+DISCORD_FORUMS = "1578159297018204304:bug,1578159179787669664:idea"
