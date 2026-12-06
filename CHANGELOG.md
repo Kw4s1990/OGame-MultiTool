@@ -1,5 +1,10 @@
 # Changelog
 
+## 55.335 – Panel planet: strzałki powrotu
+- Panel planet: strzałka „wraca” stoi przy planecie macierzystej (do której flota wraca), a nie przy ciele, z którego wraca — jak w OGLight. Wiersz powrotu w grze ma origin = planeta macierzysta, dest = ciało, z którego flota wraca.
+- Strzałka powrotu to ta sama strzałka co wychodząca, tylko odbita poziomo (kolor wg misji); dymek: „wraca na [planeta]”.
+- Nowy test regresji: pp-return.
+
 ## 55.334 – Ustawienia w stylu OGLight, statystyki ekspedycji, belka MT
 - Ustawienia w jednym miejscu, w stylu OGLight: panel z boku ekranu z sekcjami Okna / Flota / Ogólne / Interfejs / Ekspedycje / Statystyki / Wiadomości / Dane i narzędzia; opcje rozsiane po modułach (układ panelu planet, limitery, skróty, ekspedycje, przyrost w rankingu) są teraz tutaj.
 - Zębatka ⚙ nad panelem planet (w miejsce „17/17”) otwiera panel ustawień.
