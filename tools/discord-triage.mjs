@@ -26,8 +26,8 @@ export async function run(env) {
     const { DISCORD_BOT_TOKEN: dt, GITHUB_TOKEN: gt, GITHUB_REPOSITORY: repo, DRY_RUN } = env;
     const forums = parseForums(env.DISCORD_FORUMS);
     if (!dt || !gt || !repo || !forums.length) throw new Error('Brak DISCORD_BOT_TOKEN / GITHUB_TOKEN / GITHUB_REPOSITORY / DISCORD_FORUMS');
-    const dc = async p => { const r = await fetch('https://discord.com/api/v10' + p, { headers: { Authorization: 'Bot ' + dt } }); if (!r.ok) throw new Error('Discord ' + p + ' → ' + r.status); return r.json(); };
-    const gh = async (p, o = {}) => { const r = await fetch('https://api.github.com/repos/' + repo + p, { ...o, headers: { Authorization: 'Bearer ' + gt, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } }); if (!r.ok) throw new Error('GitHub ' + p + ' → ' + r.status); return r.json(); };
+    const dc = async p => { const r = await fetch('https://discord.com/api/v10' + p, { headers: { Authorization: 'Bot ' + dt, 'User-Agent': 'DiscordBot (mt-discord, 1.0)' } }); if (!r.ok) throw new Error('Discord ' + p + ' → ' + r.status); return r.json(); };
+    const gh = async (p, o = {}) => { const r = await fetch('https://api.github.com/repos/' + repo + p, { ...o, headers: { Authorization: 'Bearer ' + gt, Accept: 'application/vnd.github+json', 'User-Agent': 'mt-discord-triage', 'Content-Type': 'application/json' } }); if (!r.ok) throw new Error('GitHub ' + p + ' → ' + r.status); return r.json(); };
 
     const known = new Set();
     for (let page = 1; page <= 10; page++) {
@@ -40,6 +40,7 @@ export async function run(env) {
         const ch = await dc('/channels/' + f.id), guildId = ch.guild_id;
         const act = (await dc('/guilds/' + guildId + '/threads/active')).threads.filter(t => t.parent_id === f.id);
         let arch = []; try { arch = (await dc('/channels/' + f.id + '/threads/archived/public?limit=50')).threads || []; } catch (e) { console.warn(e.message); }
+        console.log('forum ' + f.id + ': aktywne ' + act.length + ', zarchiwizowane ' + arch.length + ', znane issues ' + known.size);
         for (const t of [...act, ...arch]) {
             if (known.has(t.id)) continue;
             let starter = null; try { starter = await dc('/channels/' + t.id + '/messages/' + t.id); } catch (e) { console.warn('brak pierwszej wiadomości', t.id, e.message); }
