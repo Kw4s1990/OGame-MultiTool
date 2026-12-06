@@ -1,5 +1,10 @@
 # Changelog
 
+## 55.329 – Tabelka kosztów: nagłówki i stopka
+- Nagłówki tabelki: pierwsza kolumna = poziom aktualny (przy budowie: poziom w budowie), druga = „aktualny → następny” (np. „15 | 15 → 16”, w budowie „16 | 16 → 17”). Przy strzałce „<” pierwsza kolumna pokazuje wybrany niższy poziom.
+- Stopka z ostrzeżeniem „magazyn za mały” w trybie kompaktowym zawija się do drugiego rzędu w panelu zamiast wystawać pod przycisk „Ulepsz”.
+- Test regresji rozszerzony (`regress-costpanel-building.mjs`): nagłówki oraz geometria stopki z ostrzeżeniem.
+
 ## 55.328 – Tabelka kosztów: budynek w budowie
 - Tabelka kosztów rozpoznaje budynek w budowie (kafelek `data-status="active"` i `.targetlevel` równy poziomowi bieżącemu): pokazuje bieżący poziom i następny po nim (np. „16 → 17”, koszty dla 17) oraz znacznik „w budowie”. Gra sama podaje poziom po budowie w szczegółach, więc liczenie poziomów bez zmian.
 - Strzałka „<” w panelu pokazuje koszty niższych poziomów wstecz (ile kosztowały): lewy kafelek = koszt tego poziomu, kolumna „→” = 0 z ✓, w stopce „poniesione koszty”. Wcześniej strzałka kończyła się na następnym poziomie.
