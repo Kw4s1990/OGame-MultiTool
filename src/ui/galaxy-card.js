@@ -27,7 +27,8 @@ App.GalCard = {
         } catch (_) { return null; }
     },
     // ── karta ──
-    css: '#ogc-card{position:fixed;z-index:var(--ogc-layer-floating,2147482500);width:380px;max-height:calc(100vh - 16px);background:linear-gradient(#10161f,#0b1018);border:1px solid #2a3c4f;border-radius:12px;padding:12px 14px;color:#cfe0f0;font:12px Arial,sans-serif;box-shadow:0 8px 40px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:10px}'
+    css: '#ogc-card .pin{position:absolute;top:6px;right:9px;cursor:pointer;font-size:13px;opacity:.55;line-height:1}#ogc-card .pin:hover,#ogc-card.pinned .pin{opacity:1}#ogc-card.pinned{cursor:move;border-color:#3fd8ea}'
+        + '#ogc-card{position:fixed;z-index:var(--ogc-layer-floating,2147482500);width:380px;max-height:calc(100vh - 16px);background:linear-gradient(#10161f,#0b1018);border:1px solid #2a3c4f;border-radius:12px;padding:12px 14px;color:#cfe0f0;font:12px Arial,sans-serif;box-shadow:0 8px 40px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:10px}'
         + '#ogc-card h4{margin:0;align-self:center;padding:5px 18px;border-radius:16px;background:#141c27;border:1px solid #1f2d3b;font-size:15px;font-weight:400;color:#3fd8ea}#ogc-card h4 small{color:#7f93aa;font-size:12px}'
         + '#ogc-card .pc{display:flex;justify-content:center;gap:7px}#ogc-card .pc i{display:block;width:16px;height:16px;border-radius:50%;cursor:pointer;border:2px solid transparent;background:repeating-linear-gradient(135deg,var(--c) 0 3px,color-mix(in srgb,var(--c) 70%,#000) 3px 6px)}#ogc-card .pc i:hover,#ogc-card .pc i.on{border-color:#fff}'
         + '#ogc-card .cols{display:flex;gap:12px;min-height:0}#ogc-card .lf{width:150px;flex:none;display:flex;flex-direction:column;gap:5px}#ogc-card .ib{display:flex;gap:4px}#ogc-card .ib a,#ogc-card .ib b{flex:1;display:flex;align-items:center;justify-content:center;height:28px;border-radius:4px;background:#1a2330;color:#8fb4d8;cursor:pointer;border:1px solid #243246;text-decoration:none}#ogc-card .ib a:hover,#ogc-card .ib b:hover{color:#3fd8ea;border-color:#3fd8ea}'
@@ -44,15 +45,19 @@ App.GalCard = {
     _hs: function(sp) { const tr = sp.closest('tr'), a = tr && tr.querySelector('a.tooltipRel[rel^="actionsForUser_"]'); return a ? { id: (a.getAttribute('rel') || '').replace('actionsForUser_', ''), row: tr, name: (sp.textContent || '').replace(/\s+/g, ' ').trim() } : null; },
     open: function(sp) {
         if (!sp) return; const hs = sp.closest('#ranks') ? this._hs(sp) : null; const id = hs ? hs.id : (sp.getAttribute('rel') || '').replace('player', ''); if (!id) return; clearTimeout(this._hide);
+        if (this._pin && document.getElementById('ogc-card')) return;   /* [55.332] przypięta karta zostaje */
         let c = document.getElementById('ogc-card'); if (c && this._cur === id) return; this._cur = id; this._row = hs ? hs.row : sp.closest('.ctContentRow');
         if (!document.getElementById('ogc-card-css')) { const st = document.createElement('style'); st.id = 'ogc-card-css'; st.textContent = this.css; document.head.appendChild(st); }
         if (!c) { c = document.createElement('div'); c.id = 'ogc-card'; document.body.appendChild(c); c.addEventListener('mouseenter', () => clearTimeout(this._hide)); c.addEventListener('mouseleave', () => this.close(250)); c.addEventListener('click', ev => this._click(ev)); c.addEventListener('change', ev => this._change(ev)); }
         const name = (hs ? hs.name : App.GalTags._pname(sp.closest('.cellPlayerName'))) || ''; this._name = name; this._sp = sp;
-        c.innerHTML = '<div class="ld">Wczytuję dane z API gry…</div>'; this._place(c, sp);
-        this.data().then(d => { if (this._cur !== id) return; this._draw(c, id, d, name); this._place(c, sp); });
+        c.innerHTML = '<div class="ld">Wczytuję dane z API gry…</div>'; this._addPin(c); this._place(c, sp);
+        this.data().then(d => { if (this._cur !== id) return; this._draw(c, id, d, name); this._addPin(c); this._place(c, sp); });
     },
     _place: function(c, sp) { const r = sp.getBoundingClientRect(), w = c.offsetWidth || 380, h = c.offsetHeight || 200; let x = r.right + 12; if (x + w > window.innerWidth - 8) x = Math.max(8, r.left - w - 12); c.style.left = x + 'px'; c.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, r.top - 50)) + 'px'; },
-    close: function(delay) { clearTimeout(this._hide); this._hide = setTimeout(() => { if (document.getElementById('ogc-tagpal')) return; const c = document.getElementById('ogc-card'); if (c) c.remove(); this._cur = ''; }, delay || 0); },
+    _pin: false,
+    _addPin: function(c) { if (!c) return; if (!c.querySelector(':scope > .pin')) { const p = document.createElement('span'); p.className = 'pin'; p.setAttribute('data-a', 'pin'); p.title = 'Przypnij kartę: nie znika po zjechaniu myszą, można ją przesuwać'; p.textContent = '📌'; c.appendChild(p); } c.classList.toggle('pinned', !!this._pin); },   // [55.332] przypinanie karty gracza
+    togglePin: function() { this._pin = !this._pin; const c = document.getElementById('ogc-card'); if (c) { c.classList.toggle('pinned', this._pin); if (this._pin && !c.dataset.drag) { c.dataset.drag = '1'; try { App.UI.makeDraggable(c, c, { ignore: 'b, a, i, textarea, input, .pin, [data-pk], [data-pc]' }); } catch (_) { /* bez przesuwania */ } } } if (!this._pin) this.close(300); },
+    close: function(delay) { if (this._pin) return; clearTimeout(this._hide); this._hide = setTimeout(() => { if (document.getElementById('ogc-tagpal')) return; const c = document.getElementById('ogc-card'); if (c) c.remove(); this._cur = ''; }, delay || 0); },
     _draw: function(c, id, d, name) {
         if (!d) { c.innerHTML = '<div class="ld">Brak danych z API (spróbuj później).</div>'; return; }
         const T = App.GalTags.all(), pc = (this.pcol()[name] || {}).c || '', note = this.notes()[name] || '', n = d.names[id] || name, pos = d.hs.tot && d.hs.tot[id] ? d.hs.tot[id][1] : 0;
@@ -70,7 +75,8 @@ App.GalCard = {
     },
     _click: function(ev) {
         const t = ev.target, q = s => t.closest && t.closest(s), c = document.getElementById('ogc-card'); let b;
-        if ((b = q('[data-pc]'))) { const o = this.pcol(), v = b.getAttribute('data-pc'); if (o[this._name] && o[this._name].c === v) delete o[this._name]; else o[this._name] = { c: v, t: Date.now() }; App.Storage.set(this.PC_KEY, o); App.GalTags.decorate(); this._redraw(); }
+        if (q('[data-a="pin"]')) { this.togglePin(); }
+        else if ((b = q('[data-pc]'))) { const o = this.pcol(), v = b.getAttribute('data-pc'); if (o[this._name] && o[this._name].c === v) delete o[this._name]; else o[this._name] = { c: v, t: Date.now() }; App.Storage.set(this.PC_KEY, o); App.GalTags.decorate(); this._redraw(); }
         else if ((b = q('[data-pk]'))) { const k = b.getAttribute('data-pk'); if (/m$/.test(k) && b.getAttribute('data-has') !== '1') return; App.GalTags.paletteAt(b, k, this._name, () => this._redraw()); }
         else if ((b = q('[data-a]'))) { const a = b.getAttribute('data-a'), r = this._row;
             if (a === 'note') { this._noteOpen = !this._noteOpen; this._redraw(); const ta = c && c.querySelector('textarea'); if (ta) ta.focus(); }

@@ -79,7 +79,7 @@ App.Keys = {
         + '#ogc-keys-bar button:active{transform:translateY(1px)}#ogc-keys-bar button b{display:block;font:inherit;line-height:1}#ogc-keys-bar button span{display:block;font:700 9px/1.05 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;opacity:.92;text-transform:none;letter-spacing:0;white-space:nowrap}'
         + '#ogc-keys-bar b{font:700 14px monospace;color:#3fd8ea}#ogc-keys-bar span{font-size:10px;color:#9fb4c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}'
         // telefon: większe przyciski, wyżej (nad paskiem przeglądarki), przy wielu zawijane w rzędy rosnące w górę
-        + 'html.ogc-mobile #ogc-keys-bar{bottom:calc(64px + env(safe-area-inset-bottom,0px));flex-wrap:wrap-reverse;gap:8px;padding:0 6px}'
+        + 'html.ogc-mobile #ogc-keys-bar{left:0;right:auto;width:calc(100% / var(--ogc-kb,1));transform:scale(var(--ogc-kb,1));transform-origin:left bottom;bottom:calc((64px + env(safe-area-inset-bottom,0px)) * var(--ogc-kb,1));flex-wrap:wrap-reverse;gap:8px;padding:0 6px;box-sizing:border-box}'
         + 'html.ogc-mobile #ogc-keys-bar button{box-sizing:border-box;width:auto;min-width:48px;min-height:44px;max-width:120px;flex:0 0 auto;padding:5px 9px;border-radius:6px}'
         + 'html.ogc-mobile #ogc-keys-bar b{font-size:14px}html.ogc-mobile #ogc-keys-bar span{font-size:12px}'
 
@@ -223,7 +223,7 @@ App.Keys = {
                 if (T && T.g > 0 && fd.targetPlanet) { this._setTarget(fd, T.g, T.s, T.p, T.ty || 1); this.markTarget(T.g, T.s, T.p, T.ty || 1); }
                 if (P.m && typeof fd.selectMission === 'function') { try { fd.selectMission(P.m); } catch (_) { /* misję wybierzesz ręcznie */ } }
                 if (P.cm != null) { fd.cargoMetal = P.cm; fd.cargoCrystal = P.cc; fd.cargoDeuterium = P.cd; if (P.cf != null && fd.cargoFood != null) fd.cargoFood = P.cf; }
-                if (pg === 'fleet2' && P.spPercent > 0) App.FleetSpeed.choose(P.spPercent);
+                if (P.spPercent > 0) { if (pg === 'fleet2') App.FleetSpeed.choose(P.spPercent); else this._pendSpeed = { p: P.spPercent, ts: Date.now() }; }   // [55.332] selektor prędkości jest dopiero w kroku 2 → zapamiętaj i ustaw po „Dalej”
                 if (+fd.mission === 15 && P.x > 0) { const inp = document.querySelector('#fleet2 #expeditiontime'); if (inp) inp.value = P.x; const dd = document.querySelector('#fleet2 #expeditiontimeline .dropdown a'); if (dd) dd.innerText = P.x; fd.expeditionTime = P.x; if (typeof fd.updateExpeditionTime === 'function') fd.updateExpeditionTime(); }
                 if (pg === 'fleet2' && typeof fd.fetchTargetPlayerData === 'function') fd.fetchTargetPlayerData();
             } catch (_) { /* cel i resztę ustawisz ręcznie */ }
@@ -276,11 +276,27 @@ App.Keys = {
         if (!/component=fleetdispatch/i.test(location.href)) return;
         this._fdReady(fd => {
             const sd = fd.fleetHelper.shipsData[203], cap = sd ? (sd.cargoCapacity || sd.baseCargoCapacity || 0) : 0, note = t => { try { App.GoalPlus._note(t); } catch (_) { /* bez komunikatu */ } };
-            const tot = Math.max(0, +fd.metalOnPlanet || 0) + Math.max(0, +fd.crystalOnPlanet || 0) + Math.max(0, +fd.deuteriumOnPlanet || 0), have = ((fd.shipsOnPlanet || []).find(s => String(s.id) === '203') || {}).number || 0;
+            if (fd.currentPage === 'fleet2') { this._applyCargo(fd); return; }   // [55.332] „Q” na kroku 2: od razu załaduj surowce
+            const lim = App.GoalPlus._limFor(203), rs = (k, o) => Math.max(0, (+fd[o] || 0) - (lim.res[k] || 0)), tot = rs('m', 'metalOnPlanet') + rs('c', 'crystalOnPlanet') + rs('d', 'deuteriumOnPlanet'), have = Math.max(0, (((fd.shipsOnPlanet || []).find(s => String(s.id) === '203') || {}).number || 0) - (lim.ship || 0));   // [55.332] z uwzględnieniem limitera (surowce i statki do zostawienia)
             if (!cap) { note('⌨ Q: nie znam ładowności Dużego Transportera.'); return; } if (!(tot > 0)) { note('⌨ Q: na tej planecie nie ma surowców do zabrania.'); return; } if (!(have > 0)) { note('⌨ Q: na tej planecie nie ma Dużych Transporterów.'); return; }
-            const need = Math.ceil(tot / cap), n = Math.min(have, need); this._selShip(fd, 203, n); if (typeof fd.refresh === 'function') { try { fd.refresh(); } catch (_) { /* odświeży się samo */ } }
+            const need = Math.ceil(tot / cap), n = Math.min(have, need); this._selShip(fd, 203, n); this._pendCargo = Date.now(); if (typeof fd.refresh === 'function') { try { fd.refresh(); } catch (_) { /* odświeży się samo */ } }
             if (n < need) note('⌨ Q: masz tylko ' + n + ' DT, a do zabrania wszystkiego trzeba ' + need + ' — zaznaczono wszystkie.');
         });
+    },
+    // [55.332] krok 1: pole DT na czerwono, gdy zaznaczone statki nie uniosą wszystkich surowców z planety (po limiterze) — jak w OGLight
+    _dtWarn: function() {
+        const inp = document.querySelector('#fleet1 li[data-technology="203"] input'); if (!inp) return; let bad = false;
+        try { const fd = this._fk(); if (fd && fd.currentPage === 'fleet1' && fd.fleetHelper && fd.fleetHelper.shipsData && fd.metalOnPlanet != null) {
+            const sd = fd.fleetHelper.shipsData, cap = (fd.shipsToSend || []).reduce((a, x) => a + (+x.number || 0) * (+((sd[x.id] || {}).cargoCapacity || (sd[x.id] || {}).baseCargoCapacity) || 0), 0), lim = App.GoalPlus._limFor(203), rs = (k, o) => Math.max(0, (+fd[o] || 0) - (lim.res[k] || 0)), tot = rs('m', 'metalOnPlanet') + rs('c', 'crystalOnPlanet') + rs('d', 'deuteriumOnPlanet');
+            bad = cap > 0 && tot > cap; } } catch (_) { bad = false; }
+        if (inp.classList.contains('ogc-dt-short') !== bad) inp.classList.toggle('ogc-dt-short', bad);
+        if (!document.getElementById('ogc-dtw-css')) { const st = document.createElement('style'); st.id = 'ogc-dtw-css'; st.textContent = '#fleet1 li input.ogc-dt-short{border-color:#ff4d4d!important;background:#5a1414!important;color:#fff!important;box-shadow:0 0 0 1px #ff4d4d!important}'; (document.head || document.documentElement).appendChild(st); }
+    },
+    _applyCargo: function(fd) { try { const GP = App.GoalPlus; GP._maxAll(fd); GP._limClamp(fd, GP._limFor(203)); if (typeof fd.refresh === 'function') fd.refresh(); } catch (er) { App.Logger.error('Keys.applyCargo', er); } },   // [55.332] wszystkie surowce ponad limiter, w kolejności z ustawień Zbierz; pojemność i paliwo pilnuje gra
+    _applyPending: function() {   // [55.332] „Q” / „P” wciśnięte na kroku 1 dokańczają się po wejściu w krok 2 (prędkość, ładunek)
+        const fd = this._fk(); if (!fd || fd.currentPage !== 'fleet2') return; const now = Date.now();
+        if (this._pendSpeed) { if (now - this._pendSpeed.ts > 300000) this._pendSpeed = null; else if (App.FleetSpeed.choose(this._pendSpeed.p)) this._pendSpeed = null; }
+        if (this._pendCargo) { const fresh = now - this._pendCargo < 300000; this._pendCargo = null; if (fresh) this._applyCargo(fd); }
     },
     notePrev: function() { try { this._pend = this._snap(); if (this._pend && !this._hooked) this.commitPrev(); return; } catch (_) { /* bez zapisu */ } try { const fd = App.GoalPlus && App.GoalPlus._fd(), v = fd && (fd.shipsToSend || []).filter(s => s.number > 0).map(s => ({ id: s.id, number: s.number })); if (v && v.length) { App.Storage.set(this.PREV_KEY, v); const tp = fd.targetPlanet; if (tp && +tp.galaxy > 0) App.Storage.set(this.TGT_KEY, { g: +tp.galaxy, s: +tp.system, p: +tp.position, t: +tp.type || 1, m: +fd.mission || 0 }); } } catch (_) { /* bez zapisu */ } },
     expeTab: function(t) {
@@ -367,8 +383,8 @@ App.Keys = {
         window.addEventListener('storage', (e) => { if (e.key === this.KEY || e.key === this.BAR_KEY || e.key === this.BTN_KEY) { this._cache = null; this.bar(); } });
         document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#sendFleet') && /component=fleetdispatch/.test(location.search)) { this.notePrev(); this.clearTarget(); } }, true); this.markCss();   // [55.196] zapamiętaj skład floty przy „Wyślij”
         try { const W = (typeof unsafeWindow !== 'undefined' ? unsafeWindow : window), jq = W.jQuery || W.$; if (jq && /component=fleetdispatch/i.test(location.search)) { this._hooked = true; jq(document).on('ajaxSuccess', (ev, xhr, st) => { try { if (!/action=sendFleet/i.test(String((st && st.url) || '')) || JSON.parse(xhr.responseText).success !== true) return; this.commitPrev(); this.clearTarget(); } catch (_) { /* odpowiedź nie jest JSON-em */ } }); } } catch (_) { /* bez zapisu po sukcesie */ }   // [55.248] zapis floty i zdjęcie ramki celu dopiero po udanej wysyłce
-        try { const vv = window.visualViewport; if (vv) { let zt = 0; const zf = () => { const z = vv.scale > 1.03; if (document.documentElement.classList.contains('ogc-zoomed') !== z) document.documentElement.classList.toggle('ogc-zoomed', z); }; vv.addEventListener('resize', zf); zf(); } } catch (_) { /* bez wykrywania zbliżenia */ }
-        this.migrate(); try { this._hold(); } catch (_) { /* bez trzymania celu */ } try { if (/component=fleetdispatch/i.test(location.search)) setInterval(() => { try { this._defMission(); } catch (_) { /* bez misji domyślnej */ } }, 700); } catch (_) { /* bez misji domyślnej */ } try { if (!/component=fleetdispatch/i.test(location.search)) { if (App.Storage.get(this.MARK_KEY, null)) this.clearTarget(); } else document.addEventListener('keydown', e => { if (e.key === 'Escape' && App.Storage.get(this.MARK_KEY, null) && !e.target.closest('input,textarea,select')) this.clearTarget(); }, true); } catch (_) { /* bez zdejmowania ramki */ }   // [55.264] ramka celu znika poza zakładką Flota i po Esc
+        try { const vv = window.visualViewport; if (vv) { let zt = 0; const zf = () => { const z = vv.scale > 1.03; if (document.documentElement.classList.contains('ogc-zoomed') !== z) document.documentElement.classList.toggle('ogc-zoomed', z); const k = vv.scale > 0 && vv.scale < 0.97 ? Math.min(3, Math.round(100 / vv.scale) / 100) : 1; if (document.documentElement.style.getPropertyValue('--ogc-kb') !== String(k)) document.documentElement.style.setProperty('--ogc-kb', String(k)); }; /* [55.332] strona pomniejszona (iOS Safari dopasowuje szeroką stronę do ekranu) → pasek skrótów skalowany odwrotnie, żeby zostawał palcowalny */ vv.addEventListener('resize', zf); zf(); } } catch (_) { /* bez wykrywania zbliżenia */ }
+        this.migrate(); try { this._hold(); } catch (_) { /* bez trzymania celu */ } try { if (/component=fleetdispatch/i.test(location.search)) setInterval(() => { try { this._defMission(); } catch (_) { /* bez misji domyślnej */ } try { this._applyPending(); } catch (_) { /* bez dokończenia skrótu */ } try { this._dtWarn(); } catch (_) { /* bez podświetlenia */ } }, 700); } catch (_) { /* bez misji domyślnej */ } try { if (!/component=fleetdispatch/i.test(location.search)) { if (App.Storage.get(this.MARK_KEY, null)) this.clearTarget(); } else document.addEventListener('keydown', e => { if (e.key === 'Escape' && App.Storage.get(this.MARK_KEY, null) && !e.target.closest('input,textarea,select')) this.clearTarget(); }, true); } catch (_) { /* bez zdejmowania ramki */ }   // [55.264] ramka celu znika poza zakładką Flota i po Esc
         namedInterval('Keys.markCss', () => this.markCss(), 3000); window.addEventListener('storage', e => { if (e.key === this.MARK_KEY) this.markCss(); });
 
         const draw = () => this.bar(); if (document.body) draw(); else document.addEventListener('DOMContentLoaded', draw); setTimeout(draw, 1500); setTimeout(draw, 5000);   // powtórka po dociągnięciu zsynchronizowanych ustawień

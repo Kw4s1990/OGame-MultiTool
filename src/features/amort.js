@@ -975,7 +975,7 @@ App.Features.Amort = {
 :is(#ogc-amort,#ogc-rem,#ogc-map) a.am-plink { color:var(--acc); font-weight:700; text-decoration:none; border-bottom:1px dotted var(--acc); padding:0 2px; border-radius:3px; }
 :is(#ogc-amort,#ogc-rem,#ogc-map) a.am-plink:hover { color:#fff; background:rgba(63,216,234,.15); text-decoration:none; }
 :is(#ogc-amort,#ogc-rem,#ogc-map) .am-goalbtn { cursor:pointer; margin-left:6px; padding:1px 6px; border-radius:9px; border:1px solid var(--warn); color:var(--warn); background:rgba(255,159,90,.08); font-size:9px; font-weight:700; }
-:is(#ogc-amort,#ogc-rem,#ogc-map) .am-goalbtn.on { border-color:var(--ok); color:var(--ok); background:rgba(99,224,161,.08); cursor:default; }
+:is(#ogc-amort,#ogc-rem,#ogc-map) .am-goalbtn.on { border-color:var(--ok); color:var(--ok); background:rgba(99,224,161,.08); cursor:pointer; }
 :is(#ogc-amort,#ogc-rem,#ogc-map) .am-planbtn { cursor:pointer; margin-left:6px; padding:1px 7px; border-radius:9px; border:1px solid var(--acc); color:var(--acc); background:rgba(63,216,234,.08); font-size:9px; font-weight:700; }
 /* [v54.993] wygląd jak na makiecie: zakładki od lewej, wiersze jak karty (bez przerywanych linii), typ kolorowym tekstem, boczny panel w Rankingu */
 :is(#ogc-amort,#ogc-rem,#ogc-map) .am-head > span:first-child { color:var(--ok); font-size:13px; }
@@ -1139,6 +1139,7 @@ App.Features.Amort = {
         if (e.target.closest('[data-deep]')) { e.stopPropagation(); this._deepSearch(); return; }
         { const dd = e.target.closest('[data-plan-day]'); if (dd) { e.stopPropagation(); this._planDay = +dd.getAttribute('data-plan-day') || 0; this._planAll = false; this.render(); return; } }   // [v54.874] dzień planu
         if (e.target.closest('[data-plan-all]')) { e.preventDefault(); e.stopPropagation(); this._planAll = !this._planAll; this.render(); return; }   // [v54.872]
+        const gOff = e.target.closest('[data-goal-off]'); if (gOff) { e.stopPropagation(); const x = (this._goalItems || [])[+gOff.getAttribute('data-goal-off')]; if (x) this.removeGoal(x); return; }
         const gb = e.target.closest('[data-goal]');
         if (gb) { e.stopPropagation(); const x = (this._goalItems || [])[+gb.getAttribute('data-goal')]; if (x) this.addGoal(x); return; }
         const pb = e.target.closest('[data-plan]');
@@ -1790,9 +1791,14 @@ App.Features.Amort = {
     _goalHas: function(c) { const k = this._goalKey(c); return (App.Storage.get('ogc_goals', []) || []).some(g => g && g.roi && g.roi.key === k); },
     _goalBtn: function(x) {
         if (!this.GOAL_TYPES[x.type] || (x.to && x.to !== x.from + 1)) return '';
-        if (this._goalHas(x)) return '<span class="am-goalbtn on" title="Ten poziom jest już w Celach">✔ cel</span>';
         this._goalItems = this._goalItems || []; this._goalItems.push(x);
+        if (this._goalHas(x)) return '<span class="am-goalbtn on" data-goal-off="' + (this._goalItems.length - 1) + '" title="Ten poziom jest w Celach — kliknij, aby go usunąć">✔ cel</span>';   // [55.332] ponowne kliknięcie usuwa cel
         return '<span class="am-goalbtn" data-goal="' + (this._goalItems.length - 1) + '" title="Dodaj ten poziom do Celów (koszt z redukcjami, jak w rankingu)">🎯 cel</span>';
+    },
+    removeGoal: function(x) {   // [55.332] odwrotność addGoal: usuwa cel dodany z rankingu (po kluczu roi), odświeża listę z zachowaniem przewinięcia
+        try { const k = this._goalKey(x), goals = App.Storage.get('ogc_goals', []) || [], rest = goals.filter(g => !(g && g.roi && g.roi.key === k)); if (rest.length === goals.length) return false;
+            App.Storage.set('ogc_goals', rest); try { App.UI.renderStats(); } catch (_) { /* panel */ } if (this.isOpen()) this._renderKeep(); return true;
+        } catch (e) { App.Logger.error('Amort.removeGoal', e); return false; }
     },
     addGoal: function(x) {
         try {
@@ -1805,7 +1811,7 @@ App.Features.Amort = {
                 name: this.name(x) + ' (Poz. ' + x.from + '→' + to + ')' + (x.p ? ' ' + x.p : ''), roi: { key: this._goalKey(x), type: x.type, p: x.p || '', id: String(x.id), to: to } });
             App.Storage.set('ogc_goals', goals);
             try { App.UI.renderStats(); } catch (_) {}
-            if (this.isOpen()) this.render();
+            if (this.isOpen()) this._renderKeep();   // [55.332] zostaje pozycja przewinięcia listy (wcześniej render przewijał na górę i nie dało się szybko zaznaczyć wielu celów)
             return true;
         } catch (e) { App.Logger.error('Amort.addGoal', e); return false; }
     },
