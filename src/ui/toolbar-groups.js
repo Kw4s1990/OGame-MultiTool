@@ -1,5 +1,7 @@
 App.TbGroups = {
-    KEY: 'ogc_tb_groups', TAB_KEY: 'ogc_tb_group',
+    KEY: 'ogc_tb_groups', TAB_KEY: 'ogc_tb_group', SLIM_KEY: 'ogc_tb_slim',
+    slim: function() { return App.Storage.getRaw(this.SLIM_KEY, 'true') !== 'false'; },   /* [55.334] belka tylko z „Teraz” i „Rozwój”; Flota i Narzędzia są w menu ustawień (panel z boku) */
+    vis: function() { return this.slim() ? this.GROUPS.filter(g => g[0] === 'teraz' || g[0] === 'rozwoj') : this.GROUPS; },
     GROUPS: [
         ['teraz', 'Teraz', '#63e0a1', ['ogc-fleet-toolbar-btn', 'ogc-news-toolbar-btn', 'ogc-map-btn-tb']],
         ['rozwoj', 'Rozwój', '#ff9f5a', ['ogc-stats-btn-tb', 'ogc-goal-btn-tb', 'ogc-amort-btn-tb', 'ogc-strat-open-btn']],
@@ -37,7 +39,7 @@ App.TbGroups = {
         this.apply();
     },
     on: function() { return App.Storage.getRaw(this.KEY, 'true') !== 'false'; },
-    cur: function() { const t = App.Storage.getRaw(this.TAB_KEY, 'teraz'); return this.GROUPS.some(g => g[0] === t) ? t : 'teraz'; },
+    cur: function() { const t = App.Storage.getRaw(this.TAB_KEY, 'teraz'); return this.vis().some(g => g[0] === t) ? t : 'teraz'; },
     groupOf: function(id) { const g = this.GROUPS.find(x => x[3].indexOf(id) >= 0); return g ? g[0] : ''; },
     css: '#ogc-tbg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:5px 6px 4px;background:var(--bg1,#0b1524);border-bottom:1px solid var(--sep2,#0f1c2e);flex-shrink:0}'
         + '#ogc-tbg button{position:relative;min-height:30px;padding:0 4px;border-radius:6px;border:1px solid transparent;background:transparent;color:#9fb4ca;font:700 11px/1 Arial,sans-serif;cursor:pointer;letter-spacing:.02em}'
@@ -96,7 +98,7 @@ App.TbGroups = {
         if (!document.getElementById('ogc-tbg-css')) { const st = document.createElement('style'); st.id = 'ogc-tbg-css'; st.textContent = this.css; (document.head || document.documentElement).appendChild(st); }
         if (!bar) {
             bar = document.createElement('div'); bar.id = 'ogc-tbg'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Działy Multitoola');
-            bar.innerHTML = this.GROUPS.map(g => '<button type="button" role="tab" data-g="' + g[0] + '" style="--g-c:' + g[2] + '" title="' + g[1] + ': ' + g[3].map(id => this._label(id)).filter(Boolean).join(', ') + '">' + g[1] + '<i style="background:' + g[2] + '"></i></button>').join('');
+            bar.innerHTML = this.vis().map(g => '<button type="button" role="tab" data-g="' + g[0] + '" style="--g-c:' + g[2] + '" title="' + g[1] + ': ' + g[3].map(id => this._label(id)).filter(Boolean).join(', ') + '">' + g[1] + '<i style="background:' + g[2] + '"></i></button>').join('');
             bar.addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (!b) return; e.stopPropagation(); App.Storage.setRaw(this.TAB_KEY, b.getAttribute('data-g')); this.apply(); });
             tb.parentNode.insertBefore(bar, tb);
         } else if (bar.nextElementSibling !== tb) tb.parentNode.insertBefore(bar, tb);
@@ -120,7 +122,7 @@ App.TbGroups = {
             if (b.tagName !== 'BUTTON') return; const g = this.groupOf(b.id), hide = !!g && g !== cur && this.ALWAYS.indexOf(b.id) < 0;
             if (b.classList.contains('ogc-tbg-off') !== hide) b.classList.toggle('ogc-tbg-off', hide);
         });
-        this.GROUPS.forEach(g => {
+        this.vis().forEach(g => {
             const btn = bar.querySelector('button[data-g="' + g[0] + '"]'); if (!btn) return; const dot = btn.querySelector('i');
             if (btn.classList.contains('cur') !== (g[0] === cur)) { btn.classList.toggle('cur', g[0] === cur); btn.setAttribute('aria-selected', String(g[0] === cur)); }
             const open = g[3].some(id => { const x = document.getElementById(id); return !!(x && x.classList.contains('is-on') && id !== 'ogc-fleet-toolbar-btn' && id !== 'ogc-news-toolbar-btn' && !this.SUB[id]); });
@@ -134,6 +136,7 @@ App.TbGroups = {
         catch (e) { App.Logger.error('TbGroups.setup', e); }
     }
 };
+if (App.TbGroups.slim()) { const nz = App.TbGroups.GROUPS.find(g => g[0] === 'narz'), tr = App.TbGroups.GROUPS.find(g => g[0] === 'teraz'); nz[3] = nz[3].filter(id => id !== 'ogc-settings-btn'); if (tr[3].indexOf('ogc-settings-btn') < 0) tr[3].push('ogc-settings-btn'); App.TbGroups.css += '#ogc-tbg{grid-template-columns:repeat(2,minmax(0,1fr))}'; }
 App.TbGroups.css += App.TbGroups.GROUPS.map(g => App.TbGroups.GROUPS.filter(o => o !== g).map(o => o[3].filter(id => id !== 'ogc-checklist-btn').map(id => '#customOgamePanelFull[data-tbg-cur="' + g[0] + '"] .ogc-toolbar.ogc-tbg-on > #' + id).join(',')).join(',')).join(',') + '{display:none!important}';
 App.TbGroups.css += App.TbGroups.GROUPS.map(g => g[3].filter(id => id !== 'ogc-checklist-btn').map(id => '#customOgamePanelFull[data-tbg-cur="' + g[0] + '"] .ogc-toolbar.ogc-tbg-on > #' + id).join(',')).join(',') + '{display:flex!important}';
 // ============================================================

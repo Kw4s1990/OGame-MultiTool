@@ -1031,6 +1031,15 @@
                     </div>
 
                     <div class="ogc-set-card">
+                        <div class="ogc-set-card-hdr"><span class="i">🛰️</span><span class="t">Ekspedycje — statystyki</span></div>
+                        <div class="ogc-set-card-body">
+                            <div class="ogc-set-row"><label for="ogc-set-expe-pct" title="Jaki % wartości znalezionych statków liczyć do wyniku ekspedycji (jak „Ships found value” w OGLight). Puste = stawka złomu z „Flota jako złom”.">Wartość znalezionej floty (%)</label><input type="text" id="ogc-set-expe-pct" placeholder="(81)" style="width:52px; background:var(--bg3); border:1px solid var(--sep2); color:var(--t0); border-radius:4px; padding:2px 5px;"></div>
+                            <div class="ogc-set-row"><label for="ogc-set-expe-lost" title="Nie odejmuj od sum wartości statków straconych w ekspedycjach (bitwy, zniknięcia).">Ignoruj statki stracone w ekspedycjach</label><input type="checkbox" id="ogc-set-expe-lost"></div>
+                            <div class="ogc-set-row"><label for="ogc-set-expe-fuel" title="Nie odejmuj od sum deuteru spalonego przez floty (zużycie liczone przy każdej wysyłce floty z tej przeglądarki, jak w OGLight).">Ignoruj zużycie paliwa floty</label><input type="checkbox" id="ogc-set-expe-fuel"></div>
+                        </div>
+                    </div>
+
+                    <div class="ogc-set-card">
                         <div class="ogc-set-card-hdr"><span class="i">🛠️</span><span class="t">Mechanika i moduły</span></div>
                         <div class="ogc-set-card-body">
                             <div class="ogc-set-row"><label for="ogc-set-auto-queue">Auto-kolejkowanie celów (ETA)</label><input type="checkbox" id="ogc-set-auto-queue"></div>
@@ -1114,17 +1123,7 @@
                     </div>
                 </div>
             `;
-        try {
-            const TABS = [['wyglad', '🎨 Wygląd', ['Widoczność interfejsu', 'Wygląd skryptu']], ['moduly', '🛠️ Moduły', ['Mechanika i moduły']], ['narz', '🧰 Narzędzia', ['Układy okien i zmiany', 'Eksport konta']], ['dane', '🗄️ Dane i pomoc', ['Pamięć skryptu (diagnostyka)', 'Społeczność i aktualizacje']]];
-            const sc = settingsPopup.querySelector('div[style*="overflow-y:auto"]'), bar = document.createElement('div'); bar.id = 'ogc-set-tabs'; bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin:0 0 9px;';
-            const getT = () => { let v = ''; try { v = localStorage.getItem('ogc_set_tab') || ''; } catch (_) { /* brak storage */ } return TABS.some(x => x[0] === v) ? v : 'wyglad'; };
-            const show = k => { try { localStorage.setItem('ogc_set_tab', k); } catch (_) { /* brak storage */ }
-                bar.querySelectorAll('button').forEach(b => { const on = b.dataset.st === k; b.style.background = on ? '#13233a' : 'transparent'; b.style.borderColor = on ? '#3f6ea3' : '#1d3550'; b.style.color = on ? '#fff' : '#9fb4ca'; });
-                sc.querySelectorAll(':scope > .ogc-set-card').forEach(c => { const h = c.querySelector('.ogc-set-card-hdr .t'), tb = TABS.find(x => h && x[2].indexOf(h.textContent.trim()) >= 0); c.style.display = (tb ? tb[0] : 'dane') === k ? '' : 'none'; }); };
-            bar.innerHTML = TABS.map(x => '<button type="button" data-st="' + x[0] + '" style="cursor:pointer;padding:5px 8px;border-radius:6px;border:1px solid #1d3550;background:transparent;color:#9fb4ca;font:700 10px Arial,sans-serif">' + x[1] + '</button>').join('');
-            bar.addEventListener('click', e => { const b = e.target.closest('button[data-st]'); if (b) show(b.dataset.st); });
-            sc.parentNode.insertBefore(bar, sc); show(getT());
-        } catch (e) { App.Logger.error('Settings.tabs', e); }
+        if (App.CfgOgl) App.CfgOgl.arrange(settingsPopup);   /* [55.334] ustawienia w jednym miejscu, jak ogl_config */
         document.body.appendChild(settingsPopup);
         App.State.ui.settingsPopup = settingsPopup;
 
@@ -2176,8 +2175,10 @@
             }
             pop.style.display = _opening ? 'block' : 'none';
         }
+        App.UI.openExpePopupLegacy = function(initTab) { return openExpePopup(initTab); };   /* stare okno (analiza, import OGT) — z widoku OGL przyciskiem „Analiza” */
         App.UI.openExpePopup = function(initTab) {
             const TV = App.Features.TabView;
+            if (!initTab && !(TV && TV.isTabView()) && App.ExpeOgl) { try { return App.ExpeOgl.toggle(); } catch (eo) { App.Logger.error('ExpeOgl', eo); } }   /* [55.334] podstawowy widok ekspedycji jak w OGLight */
             if (TV && TV.isTabView()) { const tw = document.getElementById('ogc-tabview-wait'); if (tw) tw.remove(); const p = document.getElementById('ogc-expe-popup'); if (p && p.style.display === 'block' && !initTab) return; }
             else if (TV && TV.redirect('expe')) return;
             return openExpePopup(initTab);
@@ -3024,6 +3025,8 @@ html.ogc-mobile #ogc-acct-popup .ac-table-options :is(input,select,button){min-h
             { id: 'ogc-set-hide-forum-events', key: 'ogc_hide_forum_events', onToggle: () => App.UI.updateEventBadge() },
             { id: 'ogc-set-hide-news',         key: 'ogc_hide_news',         onToggle: () => App.UI.updateEventBadge() },
             { id: 'ogc-set-auto-queue',        key: 'ogc_auto_queue',        onToggle: () => App.Core.engine(true) },
+            { id: 'ogc-set-expe-fuel',         key: 'ogc_expe_ign_fuel',     onToggle: () => { try { if (App.ExpeOgl) App.ExpeOgl.refresh(); } catch (_) { /* okno zamknięte */ } } },
+            { id: 'ogc-set-expe-lost',         key: 'ogc_expe_ign_lost',     onToggle: () => { if (App.Storage.getBool('ogc_expe_autoincome', false)) { try { App.Features.Passive.applyExpeIncome(false); } catch (_) { /* przelicz */ } } try { const x = document.getElementById('ogc-xo'); if (x && App.ExpeOgl) App.ExpeOgl.refresh(); } catch (_) { /* okno zamknięte */ } } },
             { id: 'ogc-set-dt-manual',         key: 'ogc_dt_cap_manual',     onToggle: () => {
                 let manual = App.Storage.getBool('ogc_dt_cap_manual', false);
                 let row = document.getElementById('ogc-dt-cap-row');
@@ -3527,6 +3530,7 @@ buildPanel: function() {
                 return;
             }
 
+            if (App.CfgOgl) App.CfgOgl.sync();
             document.getElementById('ogc-set-hide-fleet').checked = App.Storage.getBool('ogc_hide_fleet', false);
             document.getElementById('ogc-set-show-fleet-info').checked = App.Storage.getBool('ogc_show_fleet_info', true);
             { const pm = document.getElementById('ogc-set-planet-mt'); if (pm) pm.checked = App.Storage.getRaw('ogc_pl_store', 'true') !== 'false'; }
@@ -3541,6 +3545,8 @@ buildPanel: function() {
             document.getElementById('ogc-set-hide-forum-events').checked = App.Storage.getBool('ogc_hide_forum_events', false);
             document.getElementById('ogc-set-hide-news').checked          = App.Storage.getBool('ogc_hide_news', false);
             document.getElementById('ogc-set-auto-queue').checked         = App.Storage.getBool('ogc_auto_queue', false);
+            { const el = document.getElementById('ogc-set-expe-lost'); if (el) el.checked = App.Storage.getBool('ogc_expe_ign_lost', false); const ef = document.getElementById('ogc-set-expe-fuel'); if (ef) ef.checked = App.Storage.getBool('ogc_expe_ign_fuel', false);
+              const pc = document.getElementById('ogc-set-expe-pct'); if (pc) { pc.value = App.Storage.getRaw('ogc_expe_ship_pct', '') || ''; pc.onchange = () => { const raw = String(pc.value).trim(); App.Storage.setRaw('ogc_expe_ship_pct', raw === '' ? '' : String(Math.max(0, Math.min(100, parseFloat(raw.replace(',', '.')) || 0)))); if (raw !== '') pc.value = App.Storage.getRaw('ogc_expe_ship_pct', ''); if (App.Storage.getBool('ogc_expe_autoincome', false)) { try { App.Features.Passive.applyExpeIncome(false); } catch (_) { /* przelicz */ } } try { if (App.ExpeOgl) App.ExpeOgl.refresh(); } catch (_) { /* okno zamknięte */ } }; } }
             try { App.Features.Diagnostics.refreshStatus(); } catch (eRs) {}   // [v54.846] stan nagrywania
 
             // [v54.660] Pojemność DT ręcznie

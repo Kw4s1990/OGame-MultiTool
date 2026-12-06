@@ -11,7 +11,18 @@ for (const type of ['planet', 'moon']) {
   try {
     await page.waitForTimeout(1500);
     const sent = await page.evaluate(() => { __fire('ajaxSend', { }, { url: 'index.php?action=sendFleet' }); const x = { responseText: '{"success":true}' }; __fire('ajaxSuccess', x, { url: 'index.php?action=sendFleet', data: 'galaxy=1&system=2&position=9&metal=0&crystal=0&deuterium=500' }); return JSON.parse(localStorage.getItem('ogc_planet_resources')); });
+    const conso = await page.evaluate(() => JSON.parse(localStorage.getItem('ogc_expe_conso') || '{}'));
+    assert.equal(Object.values(conso).reduce((a, b) => a + b, 0), 800, type + ': paliwo lotu zapisane do statystyk (800), jest ' + JSON.stringify(conso));
     assert.equal(sent[key].d, 9000 - 500 - 800, type + ': deuter = zapas − ładunek (500) − paliwo (800), jest ' + sent[key].d);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+}
+{   // planeta bez zapisu zasobów: paliwo i tak trafia do statystyk
+  const { page, errors } = await open('fleetdispatch', FLEET1 + FD('planet'), {});
+  try {
+    await page.waitForTimeout(1500);
+    const conso = await page.evaluate(() => { __fire('ajaxSend', { }, { url: 'index.php?action=sendFleet' }); __fire('ajaxSuccess', { responseText: '{"success":true}' }, { url: 'index.php?action=sendFleet', data: 'galaxy=1&system=2&position=9&metal=0&crystal=0&deuterium=500' }); return JSON.parse(localStorage.getItem('ogc_expe_conso') || '{}'); });
+    assert.equal(Object.values(conso).reduce((a, b) => a + b, 0), 800, 'bez zapisu planety: paliwo 800, jest ' + JSON.stringify(conso));
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 }
