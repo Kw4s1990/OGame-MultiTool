@@ -1,5 +1,16 @@
 # Changelog
 
+## 55.334 – Ustawienia w stylu OGLight, statystyki ekspedycji, belka MT
+- Ustawienia w jednym miejscu, w stylu OGLight: panel z boku ekranu z sekcjami Okna / Flota / Ogólne / Interfejs / Ekspedycje / Statystyki / Wiadomości / Dane i narzędzia; opcje rozsiane po modułach (układ panelu planet, limitery, skróty, ekspedycje, przyrost w rankingu) są teraz tutaj.
+- Zębatka ⚙ nad panelem planet (w miejsce „17/17”) otwiera panel ustawień.
+- Belka MT: tylko zakładki „Teraz” i „Rozwój” (informacje i skróty); okna Flota / Narzędzia i reszta w menu „Okna” panelu bocznego.
+- Statystyki ekspedycji jako podstawowy widok w stylu OGLight (ramki 1:1, kolory MT): dzień / tydzień / miesiąc / całość, podział na typy wyników, wartość surowców i statków, udział statków wg typu; poprzedni widok zostaje jako „klasyczny”.
+- Zużycie paliwa przez ekspedycje liczone jak w OGLight (odliczane od deuteru, opcja „ignoruj zużycie paliwa”), plus opcje „ignoruj utracone statki” i przelicznik statków.
+- Nowe ustawienia ekspedycji z OGLight: wartość ekspedycji (ładowność), losowy system (±N układów), dozwolone największe statki (eskorta), domyślny statek i domyślna misja na stronie floty.
+- Panel planet: tryb kompaktowy (ustawienia → Interfejs): wiersze 32 px zamiast 50 px, surowce w jednej linii — 17 planet mieści się bez przewijania.
+- Tabelka kosztów w oknie budowy: natywne koszty i czas są chowane klasą, a nie tylko selektorem :has — w przeglądarkach bez :has natywny tekst nakładał się na tabelkę.
+- Nowe testy regresji: expe-ogl, pp-gear, cfg-ogl, exp-opts, pp-compact, cost-nat.
+
 ## 55.333 – Poprawki ze zgłoszeń: limit statków, lista MT, koszty, ranking
 - Skrót „P” respektuje limit statków: przy limicie 2200 z 12804 DT zaznacza 10604 (wcześniej brał wszystkie), z komunikatem o skróceniu.
 - Krok 1 floty: pasek „Limit statków” leży w wolnym miejscu pod statkami cywilnymi, a nie na dole strony (fallback: dół kroku 1).

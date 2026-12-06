@@ -22,8 +22,6 @@ html.ogc-mobile #ogc-dash .foot button { box-sizing:border-box; min-height:var(-
 html.ogc-mobile #ogc-settings-popup { width:min(440px,calc(100vw - 16px))!important; max-height:calc(100vh - 16px)!important; max-height:calc(100dvh - 16px)!important; overflow:auto!important; overscroll-behavior:contain; }
 html.ogc-tablet #ogc-settings-popup { width:min(540px,calc(100vw - 16px))!important; }
 html.ogc-mobile #ogc-settings-popup > div[style*="overflow-y:auto"] { max-height:none!important; overflow:visible!important; }
-html.ogc-mobile #ogc-settings-popup #ogc-set-tabs { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px!important; }
-html.ogc-mobile #ogc-settings-popup #ogc-set-tabs button { min-height:var(--ogc-touch-target); font-size:12px!important; white-space:normal; }
 html.ogc-mobile #ogc-settings-popup .ogc-set-row { min-height:var(--ogc-touch-target); flex-wrap:wrap; box-sizing:border-box; }
 html.ogc-mobile #ogc-settings-popup .ogc-set-row label { font-size:13px!important; min-width:0; overflow-wrap:anywhere; }
 html.ogc-mobile #ogc-settings-popup .ogc-set-row input[type=checkbox] { width:24px!important; height:24px!important; }

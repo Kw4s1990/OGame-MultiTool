@@ -3,13 +3,13 @@ App.Sync = {
     ACCT_KEY: 'ogc_sync_acct', META_KEY: 'ogc_sync_meta', ITER: 600000, EVERY: 900000, TICK: 60000, VALUE_MAX: 300000,
     EXACT: ['ogc_goals', 'ogc_trade_ratio', 'ogc_trade_base', 'ogc_exp_per', 'ogc_exp_planets', 'ogc_exp_ship', 'ogc_exp_escort', 'ogc_amort_cfg', 'ogc_plan_cfg', 'ogc_time_factor', 'ogc_tb_groups', 'ogc_tb_sub', 'ogc_dash', 'ogc_dash_hidden', 'ogc_pl_store',
         'ogc_evt_mt', 'ogc_evt_bell', 'ogc_evt_view', 'ogc_evt_mt_col', 'ogc_export_cfg', 'ogc_show_fleet_info', 'ogc_auto_queue', 'ogc_dt_cap_manual', 'ogc_auto_opacity', 'ogc_map_ship', 'ogc_map_notes', 'ogc_map_mode', 'ogc_hotkeys', 'ogc_hotkeys_bar', 'ogc_hotkeys_btn', 'ogc_pp_mode', 'ogc_pp_rail', 'ogc_gp_ship', 'ogc_tr_dur', 'ogc_tr_remind', 'ogame_recall_timers', 'ogc_gal_tags', 'ogc_gal_pins', 'ogc_gal_pcol', 'ogc_gal_notes', 'ogc_col_cfg', 'ogc_limiters', 'ogc_lim_res', 'ogc_lim_ships', 'ogc_gate_cd', 'ogc_map_galview', 'ogc_mini_on',
-        'ogc_ext_style', 'ogc_theme', 'ogc_expe_autoincome', 'ogc_expe_income_win', 'ogc_expe_ship_pct', 'ogc_goal_autoremove', 'ogc_plan_mode', 'ogc_fs_reserve', 'ogc_hs_near', 'ogc_amort_speed'],
+        'ogc_ext_style', 'ogc_theme', 'ogc_expe_autoincome', 'ogc_expe_income_win', 'ogc_expe_ship_pct', 'ogc_expe_ign_lost', 'ogc_expe_ign_fuel', 'ogc_exp_bigships', 'ogc_exp_randsys', 'ogc_def_mission', 'ogc_exp_target', 'ogc_goal_autoremove', 'ogc_plan_mode', 'ogc_fs_reserve', 'ogc_hs_near', 'ogc_amort_speed'],
     RE: /^ogc_hide_/,
     CATS_KEY: 'ogc_sync_cats',   // tylko lokalnie: które grupy danych są synchronizowane na tym urządzeniu
     CATS: [['panel', 'Ustawienia i wygląd panelu'], ['goals', 'Cele i plan'], ['exp', 'Ustawienia ekspedycji'], ['trade', 'Kurs handlu i Zwrot'], ['recall', 'Przypomnienia o zawróceniu floty'], ['tags', 'Tagi planet i przypięci gracze'], ['expe', 'Ekspedycje z dzisiaj']],
     catOf: function(k) {
         if (/^ogc_(goals|plan_cfg|amort_cfg|time_factor)$/.test(k)) return 'goals';
-        if (/^ogc_(exp_per|exp_planets|exp_ship|exp_escort|auto_queue|dt_cap_manual|expe_autoincome|expe_income_win|expe_ship_pct)$/.test(k)) return 'exp';
+        if (/^ogc_(exp_per|exp_planets|exp_ship|exp_escort|auto_queue|dt_cap_manual|expe_autoincome|expe_income_win|expe_ship_pct|expe_ign_lost|expe_ign_fuel|exp_bigships|exp_randsys|def_mission|exp_target)$/.test(k)) return 'exp';
         if (/^ogc_(trade_ratio|trade_base|tr_dur|tr_remind)$/.test(k)) return 'trade';
         if (k === 'ogame_recall_timers') return 'recall';
         if (/^ogc_gal_(tags|pins|pcol|notes)$/.test(k)) return 'tags';

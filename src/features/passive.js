@@ -1040,6 +1040,19 @@ stored[storageKey].prodM = prodM > 0 ? prodM : (stored[storageKey].prodM || 0);
             if (String(raw) !== '' && isFinite(v)) return Math.max(0, Math.min(100, v)) / 100;
             const sc = App.Storage.get('ogc_scrap', {}) || {}; return (typeof sc.rate === 'number' && sc.rate >= 0 && sc.rate <= 1) ? sc.rate : 0.81;
         },
+        CONSO_KEY: 'ogc_expe_conso',
+        _dayKey: function(ts) { const d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); },
+        addConso: function(n) {   // [55.334] zużyte paliwo (deuter) wysłanych flot, sumowane na dzień
+            n = Math.floor(+n || 0); if (!(n > 0)) return;
+            const m = App.Storage.get(this.CONSO_KEY, {}) || {}, k = this._dayKey(Date.now()); m[k] = (+m[k] || 0) + n;
+            const ts = x => { const q = x.split('-').map(Number); return new Date(q[0], q[1] - 1, q[2]).getTime(); }, keys = Object.keys(m); if (keys.length > 400) keys.sort((x, y) => ts(x) - ts(y)).slice(0, keys.length - 400).forEach(x => { delete m[x]; });
+            App.Storage.set(this.CONSO_KEY, m);
+        },
+        consoIn: function(fromTs, toTs) {   // paliwo z dni, których południe mieści się w [od, do] (sekundy)
+            const m = App.Storage.get(this.CONSO_KEY, {}) || {}; let t = 0;
+            Object.keys(m).forEach(k => { const a = k.split('-').map(Number), noon = new Date(a[0], a[1] - 1, a[2], 12).getTime() / 1000; if (noon >= fromTs - 43200 && noon <= (toTs === Infinity ? Infinity : toTs + 43200)) t += +m[k] || 0; });
+            return t;
+        },
         expeStats: function(windowDays, fromTsOverride, toTsOverride) {
             let hist = App.Storage.get('ogc_expe_history', {});
             let list = App.Features.Passive._dedupHist(hist);
@@ -1065,7 +1078,9 @@ stored[storageKey].prodM = prodM > 0 ? prodM : (stored[storageKey].prodM || 0);
             s.art = s.extras.art;
             s.resMSU = App.Utils.msu(s.m, s.c, s.d);   // [55.023] kurs z Handlu (było 3:2:1 na sztywno)
             s.fleetMSU = App.Utils.msu(s.fM, s.fC, s.fD);
+            if (App.Storage.getBool('ogc_expe_ign_lost', false)) { s.lM = s.lC = s.lD = 0; }   /* [55.334] opcja „Ignoruj statki stracone w ekspedycjach” */
             s.lossMSU = App.Utils.msu(s.lM,s.lC,s.lD);
+            s.conso = this.consoIn(from, to);   /* [55.334] paliwo lotów z dni okna (nie wlicza się do resMSU — opcja „Ignoruj zużycie floty”) */
 
             //   ignorując żądane okno (windowDays, np. 7). Zakładka Wiadomości→Ekspedycje pokazuje tylko
             //   ostatnie wpisy (nie całe 7 dni na raz) — gdy historia jest niepełna (np. tylko dzisiejsze

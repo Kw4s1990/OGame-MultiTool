@@ -9,10 +9,7 @@ App.HsDelta = {
     _idb: function() { return new Promise((res, rej) => { const r = indexedDB.open(this.DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
     _get: async function(t) { try { const db = await this._idb(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get('t' + t); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); } catch (_) { return []; } },
     _put: async function(t, v) { try { const db = await this._idb(); await new Promise(res => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, 't' + t); tx.oncomplete = () => res(); tx.onerror = () => res(); }); } catch (_) { /* brak IndexedDB */ } },
-    fmt: function(d) {
-        const a = Math.abs(d), s = d > 0 ? '+' : d < 0 ? '−' : '±', f = (x, u) => s + (Math.round(x * 10) / 10).toString().replace('.', ',') + u;
-        return a >= 1e9 ? f(a / 1e9, ' mld') : a >= 1e6 ? f(a / 1e6, ' M') : a >= 1e4 ? f(a / 1e3, ' k') : s + Math.round(a).toLocaleString('pl-PL');
-    },
+    fmt: function(d) { return (d > 0 ? '+' : d < 0 ? '-' : '') + Math.abs(Math.round(d)).toLocaleString('de-DE'); },   /* pełna liczba z kropkami, jak w OGLight */
     _type: function() { const m = /[?&]type=(\d+)/.exec(location.search); return m ? m[1] : '0'; },
     _applicable: function() { return /component=highscore/i.test(location.search) && !/[?&]category=2/.test(location.search) && !!document.getElementById('ranks'); },
     refresh: async function() {
@@ -30,6 +27,7 @@ App.HsDelta = {
     annotate: function() {
         const S = this._st; if (!S || !S.base || !this.on() || S.t !== this._type()) return;
         const when = new Date(S.base.ts), tip = 'Zmiana punktów od migawki z ' + when.toLocaleDateString('pl-PL') + ' ' + when.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+        const hd = document.querySelector('#ranks thead td.score, #ranks thead th.score, #ranks td.score'); if (hd && !hd.querySelector('.ogc-hs-h') && !/^d/.test(hd.textContent.trim())) { const h = document.createElement('span'); h.className = 'ogc-hs-h'; h.textContent = ' (Δ ' + Math.max(1, Math.floor((Date.now() - S.base.ts) / 36e5)) + 'g)'; hd.appendChild(h); }
         document.querySelectorAll('#ranks tbody tr[id^="position"]').forEach(tr => {
             const id = tr.id.slice(8), td = tr.querySelector('td.score'); if (!td || tr.querySelector('.ogc-hs-d')) return;
             if (!(id in S.base.s) || !(id in S.cur)) return;

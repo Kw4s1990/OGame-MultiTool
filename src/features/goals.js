@@ -520,7 +520,10 @@ App.GoalPlus = {
         App.Storage.set(this.FILL_KEY, { exp: false, escort: 'auto', ts: Date.now(), to: C.to, m: 1e15, c: 1e15, d: 1e15, n: undefined, ship: C.ship || this.ship()[0], all: true, allShips: false, mission: C.mission === 4 ? 4 : 3 });
     },
 
-    EXP_PL_KEY: 'ogc_exp_planets', EXP_SHIP_KEY: 'ogc_exp_ship', EXP_ESC_KEY: 'ogc_exp_escort', EXP_TARGET_KEY: 'ogc_exp_target',
+    EXP_PL_KEY: 'ogc_exp_planets', EXP_SHIP_KEY: 'ogc_exp_ship', EXP_ESC_KEY: 'ogc_exp_escort', EXP_TARGET_KEY: 'ogc_exp_target', EXP_BIG_KEY: 'ogc_exp_bigships', EXP_RND_KEY: 'ogc_exp_randsys', MISSION_KEY: 'ogc_def_mission',
+    BIG_DEF: [204, 205, 206, 207, 215], BIG_ALL: [218, 213, 211, 215, 207, 206, 205, 204],
+    bigShips: function() { try { const v = JSON.parse(App.Storage.getRaw(this.EXP_BIG_KEY, '') || 'null'); if (Array.isArray(v)) return v.map(Number).filter(x => this.BIG_ALL.includes(x)); } catch (_) { /* domyślne */ } return this.BIG_DEF.slice(); },   /* [55.334] „Allowed biggest ships” jak w OGLight */
+    randSystem: function(sys) { const n = Math.max(0, Math.min(499, parseInt(App.Storage.getRaw(this.EXP_RND_KEY, '0'), 10) || 0)); if (!n) return sys; const lo = Math.max(1, sys - n), hi = Math.min(499, sys + n); return lo + Math.floor(Math.random() * (hi - lo + 1)); },   /* [55.334] losowy system w ±N od układu planety startowej */
     // dopalacze „surowce z ekspedycji” (przedmioty z paska #buffBar, UUID → bonus; tabela jak w OGLight), zapamiętywane przy każdej stronie
     EXP_ITEMS: {"83e5d5b5e3e6ba16eb73edd6731a25ed1feff8a1":0.1,"f2f1bf68ded681adf6b45b24a8084b3861a5ce94":0.15,"d831a85f8f53defc3e51b7551401b21fb98c28ad":0.2,"fd38bf4fa0e07377c2a18556424eee14a6700654":0.25,"7e05baae79bde905f5b2c89bb881d7ff04e8fa73":0.3,"23c859c9f8b4ea7c562719ac829bfc9799250b33":0.35,"a5ab323cadd8c172957451f8ddd9950f1c101966":0.4,"78c03b86bd4a77a1fd61c0541438f1d65f53f834":0.3,"6c482898a61fa9ad20e9ce330975f07aa1f76520":0.15,"335efdb763687e956dfe6a330ceddd32f174d753":0.2,"75154767d49fc6867c9d7465a095371993377c88":0.25,"b9d9a0d57544363a4ac5531fa01f4b0b17256e24":0.3,"edd5cb7bfed46a64d4351fa6f4ef2076dc305e10":0.35,"505fa6275e34b816d5059e26632dcaa8c18bde9a":0.4,"586b20cfd60ef85c6670b62435ca2f44f1071bd8":0.1,"e4b33192361f45f4c61691844d0e8ec95fa5a231":0.15,"03ece11ef535f5ef49b203ff50a0466fda5a76e2":0.2,"0049d2538081bea1dc5264a2899a194fe79107f1":0.25,"5e42748915b5cab0ca7fd8e58e842ae9abb12745":0.3,"2466f93d624ef96ffcc9e36f8c953699f525a5eb":0.35,"3876b353a7f99b28520a82df01cd86c31b4cbfe0":0.4,"be998009fff22d7eea987cf974a25cacc06d330c":0.1,"93eab867affae30157fc660899d9eac7d3b4f971":0.15,"01c49a959ed989bd1b86abf0526f91ac0b716bfe":0.2,"4cfd5bef27f891a1608b0d1e595cf8bf8cb144c0":0.25,"9c069cb845b9225f9bb191f15d4f6abb0e7e144e":0.3,"1b709fc34003e171528ec345430cbb2e3aa090e5":0.35,"b0f6477d68c9683170cb8d32be2df1177669c5a0":0.4},
     expItemBoost: function() {
@@ -584,7 +587,7 @@ App.GoalPlus = {
         const explorer = !!(cls && /explorer/i.test(cls.className + ' ' + (cls.parentElement ? cls.parentElement.className : ''))), pl = this.expPlan({ top: top ? top.v : 0, eco: eco, explorer: explorer, lfClass: explorer ? lfC : 0, lfExp: lfE, item: this.expItemBoost(), ship: ship, cap: cap, target: target });
         if (!(top && top.v > 0) && this.parseExpTarget(target)?.mode !== 'fixed') { App.Storage.set(this.FILL_KEY, null); this.chainStop(); this._note('🚀 Nie znam punktów top1 serwera — skład ekspedycji byłby błędny, więc nic nie wypełniam. Odśwież stronę i spróbuj jeszcze raz.'); return; }   // [55.104] zamiast liczyć dla top1 = 0
         if (!(onP(ship) > 0) || !cap) { App.Storage.set(this.FILL_KEY, null); if (App.Storage.get(this.CHAIN_KEY, null)) setTimeout(() => this.chainAdvance(), 1200); return; }   // brak statku na tej planecie → następna
-        const filler = (f.escort === 'none' || String(f.escort) === '219') ? 0 : (f.escort && f.escort !== 'auto') ? (onP(+f.escort) > 0 && +f.escort !== ship ? +f.escort : 0) : [218, 213, 211, 215, 207, 206, 205, 204].filter(x => [204, 205, 206, 207, 215].includes(x)).find(x => x !== ship && onP(x) > 0) || 0;   // eskorta: auto = jak OGLight, „none” = bez, albo konkretny statek
+        const filler = (f.escort === 'none' || String(f.escort) === '219') ? 0 : (f.escort && f.escort !== 'auto') ? (onP(+f.escort) > 0 && +f.escort !== ship ? +f.escort : 0) : this.BIG_ALL.filter(x => this.bigShips().includes(x)).find(x => x !== ship && onP(x) > 0) || 0;   // eskorta: auto = jak OGLight, „none” = bez, albo konkretny statek
         const want = {}; want[ship] = Math.min(pl.n, onP(ship)); if (filler) want[filler] = 1; if (onP(210) > 0) want[210] = 1; if (ship !== 219 && onP(219) > 0) want[219] = 1;   // Pionier zawsze w składzie podstawowym (zbiera pole zniszczeń); „bez statku bojowego” go nie wyłącza
         const customTarget = this.parseExpTarget(target)?.value > 0;
         const matches = id => +id === ship && customTarget ? +sel(id) === want[id] : sel(id) >= want[id];
@@ -592,6 +595,16 @@ App.GoalPlus = {
         if (!Object.keys(want).every(matches) && (f.tries = (f.tries || 0) + 1) < 80) { App.Storage.set(this.FILL_KEY, f); return; }
         App.Storage.set(this.FILL_KEY, null);
         try { fd.selectMission(15); fd.expeditionTime = 1; if (typeof fd.updateExpeditionTime === 'function') fd.updateExpeditionTime(); if (typeof fd.refresh === 'function') fd.refresh(); } catch (_) { /* misję i czas ustawisz ręcznie */ }
+    },
+
+    defMissionTick: function() {   // [55.334] „Default mission type” jak w OGLight: na kroku 2 wybiera misję, jeśli żadna nie jest zaznaczona i jest dostępna (tylko wybór, nic nie wysyła)
+        const m = parseInt(App.Storage.getRaw(this.MISSION_KEY, '0'), 10) || 0; if (!m) return;
+        if (App.Storage.get(this.CHAIN_KEY, null) || App.Storage.get(this.FILL_KEY, null)) return;   // kolejki MT same ustawiają misję
+        const fd = this._fd(); if (!fd || fd.currentPage !== 'fleet2') { if (fd) fd.__ogcDm = false; return; }
+        if (fd.__ogcDm || fd.mission) return;
+        const av = (typeof fd.getAvailableMissions === 'function' ? fd.getAvailableMissions() : []) || [];
+        if (av.indexOf(m) < 0) return;
+        fd.__ogcDm = true; try { fd.selectMission(m); } catch (_) { /* misję wybierzesz ręcznie */ }
     },
 
     expBusy: function(k) {
@@ -605,7 +618,7 @@ App.GoalPlus = {
         if (!C.exp) while (C.i < C.q.length && (C.q[C.i].ok || C.q[C.i].sk)) C.i++;   // [55.211] planety wysłane ręcznie w trakcie zbierania są pomijane
         if (!C.exp && C.i >= C.q.length) { const w = C.q.findIndex(x => !x.ok && !x.sk); if (w >= 0) C.i = w; }
         if (C.i >= C.q.length) { App.Storage.set(this.CHAIN_KEY, null); App.Storage.set(this.FILL_KEY, null); if (!C.exp) App.Storage.set(this.DONE_KEY, null); location.href = location.origin + location.pathname.replace(/index\.php.*/, '') + 'index.php?page=ingame&component=overview'; return; }
-        if (C.exp) { const m = /\[(\d+):(\d+):\d+\]/.exec(C.q[C.i].k); if (!m) { this.chainAdvance(); return; } C.ts = Date.now(); App.Storage.set(this.CHAIN_KEY, C); this.startFill({ from: C.q[C.i].k, to: '[' + m[1] + ':' + m[2] + ':16]', mission: 15, exp: true, ship: C.ship, escort: C.escort }); return; }
+        if (C.exp) { const m = /\[(\d+):(\d+):\d+\]/.exec(C.q[C.i].k); if (!m) { this.chainAdvance(); return; } C.ts = Date.now(); App.Storage.set(this.CHAIN_KEY, C); this.startFill({ from: C.q[C.i].k, to: '[' + m[1] + ':' + this.randSystem(+m[2]) + ':16]', mission: 15, exp: true, ship: C.ship, escort: C.escort }); return; }
         C.ts = Date.now(); App.Storage.set(this.CHAIN_KEY, C); this.startFill({ from: C.q[C.i].k, to: C.to, mission: C.mission, all: true, ship: C.ship });
     },
     chainAdvance: function(sent) {   // po udanej wysyłce (albo „Pomiń”): zapamiętaj postęp, a następny krok wykona się tu albo po załadowaniu następnej strony
@@ -885,9 +898,12 @@ App.GoalPlus = {
             try { if (/component=fleetdispatch/i.test(location.href)) { const W2 = (typeof unsafeWindow !== 'undefined' ? unsafeWindow : window), jq2 = W2.jQuery || W2.$;
                 if (jq2) jq2(document).on('ajaxSend', (ev, xhr, st) => { try { if (/action=sendFleet/i.test(String((st && st.url) || ''))) this._sentFuel = App.Limiters.fuel(this._fd()); } catch (_) { this._sentFuel = 0; } });   // [55.332] paliwo zapamiętane przed wysyłką (po niej gra zeruje formularz)
                 if (jq2) jq2(document).on('ajaxSuccess', (ev, xhr, st) => { try { if (!/action=sendFleet/i.test(String((st && st.url) || '')) || JSON.parse(xhr.responseText).success !== true) return; const dd = String((st && st.data) || ''), g = k => +((new RegExp('(?:^|&)' + k + '=(\\d+)').exec(dd) || [])[1] || 0), m = /(\d+):(\d+):(\d+)/.exec(((document.querySelector('meta[name="ogame-planet-coordinates"]') || {}).content) || ''); if (!m) return;
-                    const key = '[' + m[1] + ':' + m[2] + ':' + m[3] + ']' + ((((document.querySelector('meta[name="ogame-planet-type"]') || {}).content) || '') === 'moon' ? 'm' : ''), pr = App.Storage.get('ogc_planet_resources', {}) || {}, r = pr[key]; if (!r) return;
+                    const key = '[' + m[1] + ':' + m[2] + ':' + m[3] + ']' + ((((document.querySelector('meta[name="ogame-planet-type"]') || {}).content) || '') === 'moon' ? 'm' : ''), pr = App.Storage.get('ogc_planet_resources', {}) || {}, r = pr[key];
+                    try { const fu = +this._sentFuel || 0; if (fu > 0) App.Features.Passive.addConso(r && isFinite(+r.d) ? Math.min(+r.d, fu) : fu); } catch (_) { /* statystyka paliwa jest dodatkiem */ }   /* [55.334] zużycie paliwa do statystyk ekspedycji (jak OGLight: conso dnia), także bez zapisu planety */
+                    if (!r) { this._sentFuel = 0; return; }
                     [['m', 'metal'], ['c', 'crystal'], ['d', 'deuterium']].forEach(z => { const v = g(z[1]) + (z[0] === 'd' ? (+this._sentFuel || 0) : 0); if (v > 0 && isFinite(+r[z[0]])) r[z[0]] = Math.max(0, +r[z[0]] - v); }); this._sentFuel = 0; r.ts = Date.now(); App.Storage.set('ogc_planet_resources', pr);   /* [55.332] od deuteru odejmujemy też paliwo lotu (wcześniej tylko ładunek → panel pokazywał nieistniejący deuter) */
                     try { if (App.PlanetPanel) App.PlanetPanel.apply(); } catch (_) { /* panel odświeży się sam */ } try { App.UI.renderStats(); } catch (_) { /* bez odświeżenia */ } } catch (_) { /* inna odpowiedź */ } }); } } catch (eS) { App.Logger.error('GoalPlus.sentRes', eS); }            try { this.chainFollow(); } catch (eF) { App.Logger.error('GoalPlus.chainFollow', eF); }
+            if (/component=fleetdispatch/i.test(location.href)) setInterval(() => { try { this.defMissionTick(); } catch (eD) { App.Logger.error('GoalPlus.defMission', eD); } }, 400);
             if (/component=fleetdispatch/i.test(location.href)) setInterval(() => { try { this.cargoWatchTick(); } catch (eC) { App.Logger.error('GoalPlus.cargoWatch', eC); } }, 250);
             if (/component=fleetdispatch/i.test(location.href) && App.Storage.get(this.FILL_KEY, null)) { this.fillTick(); const iv = setInterval(() => { this.fillTick(); if (!App.Storage.get(this.FILL_KEY, null)) clearInterval(iv); }, 120); /* [55.037] statki ustawiane od razu po starcie strony */ setTimeout(() => clearInterval(iv), 120000); }
         } catch (e) { App.Logger.error('GoalPlus.setup', e); }
