@@ -1,5 +1,15 @@
 # Changelog
 
+## 55.333 – Poprawki ze zgłoszeń: limit statków, lista MT, koszty, ranking
+- Skrót „P” respektuje limit statków: przy limicie 2200 z 12804 DT zaznacza 10604 (wcześniej brał wszystkie), z komunikatem o skróceniu.
+- Krok 1 floty: pasek „Limit statków” leży w wolnym miejscu pod statkami cywilnymi, a nie na dole strony (fallback: dół kroku 1).
+- Lista MT w Zdarzeniach: puste kolumny (zawróć, FS, szpieguj) nie są rysowane, gdy żaden lot ich nie ma; w wierszach jest dzwonek 🔔 (przypomnienie o przylocie) w tym samym miejscu co w widoku gry.
+- Tabelka kosztów w oknie budowy: pierwsza kolumna pokazuje koszt OBECNEGO poziomu (wcześniej powtarzała koszt następnego).
+- Kolejka zbierania: „Pomiń” na innej planecie niż wskazuje kolejka idzie dalej, zamiast wracać do planety sprzed pominięcia.
+- Panel planet: kolumna księżyca ma stałą szerokość, więc duże ilości surowców na księżycu nie rozjeżdżają układu.
+- Ranking (Statystyki): przy punktach gracza przyrost względem wcześniejszej migawki (np. „+125,4 M”), z publicznego highscore.xml; migawki w IndexedDB, pobranie tylko po wejściu na ranking; wyłączenie: ogc_hs_delta=false.
+- Nowe testy regresji: limit-p, limit-bar, event-list-cols, chain-skip, pp-moonwidth, hs-delta.
+
 ## 55.332 – Poprawki ze zgłoszeń z Discorda: skróty floty, cele, panel planet, karta gracza
 - Skrót „P” (flota z ostatniego wysłania) zapamiętuje i ustawia także prędkość floty: wciśnięty na kroku 1 ustawia ją po „Dalej” na kroku 2.
 - Skrót „Q” (tyle DT, by zabrać wszystkie surowce) liczy z uwzględnieniem limitera, a po „Dalej” ładuje do ładunku wszystkie surowce ponad limit (wcześniej wysyłał puste DT). Wciśnięty na kroku 2 ładuje od razu.

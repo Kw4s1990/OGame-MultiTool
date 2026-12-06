@@ -24,7 +24,7 @@ App.EventList = {
             + S + ' :is(#ogc-evt-mtlist,#eventContent.ogc-evt-own) .eventFleet>td:empty{background-color:transparent}' + S + ' :is(#ogc-evt-mtlist,#eventContent.ogc-evt-own) .eventFleet a{text-decoration:none!important;color:#9fc4e8!important}' + S + ' :is(#ogc-evt-mtlist,#eventContent.ogc-evt-own) .eventFleet a:hover{color:#8fe9f3!important}'
             + S + ' :is(#ogc-evt-mtlist,#eventContent.ogc-evt-own) .eventFleet[data-return-flight="true"]>td{opacity:.5}' + S + ' :is(#ogc-evt-mtlist,#eventContent.ogc-evt-own) .eventFleet[data-return-flight="true"]{border-left-color:rgba(var(--mc),.55)}'
             + S + ' .ogc-bell{grid-column:12;display:flex;align-items:center;justify-content:center;height:100%;cursor:pointer;font-size:12px;filter:grayscale(1);opacity:.45;border-radius:3px;background:rgba(13,21,32,.55)}'
-            + S + ' .ogc-bell:hover{opacity:.9}' + S + ' .ogc-bell.on{filter:none;opacity:1;box-shadow:inset 0 0 0 1px #f2c14e}';
+            + S + ' #ogc-evt-mtlist .ogc-bell{grid-column:auto}' + S + ' .ogc-bell:hover{opacity:.9}' + S + ' .ogc-bell.on{filter:none;opacity:1;box-shadow:inset 0 0 0 1px #f2c14e}';
     },
     apply: function() {
         const on = this.on(); document.body.classList.toggle('ogc-evt-mt', on);
@@ -35,9 +35,9 @@ App.EventList = {
         if (tbl) tbl.classList.toggle('ogc-evt-own', !ogl);
         if (ogl) document.querySelectorAll('#eventContent .ogc-bell').forEach(x => x.remove());
         const B = App.Storage.get(this.BELL_KEY, {}) || {};
-        document.querySelectorAll('#ogc-evt-mtlist .ogc-bell').forEach(x => x.remove());   // [55.009] w Liście MT bez 🔔 (nieużywany) — miejsce na 👁 Szpieguj
-        if (ogl) return;
-        document.querySelectorAll('#eventContent tr.eventFleet').forEach(tr => {
+        const ml = document.getElementById('ogc-evt-mtlist'); if (ml) ml.style.setProperty('--ogc-b', ogl ? '' : '16px');   /* dzwonek w Liście MT w tym samym miejscu co w grze */
+        if (ogl) { document.querySelectorAll('#ogc-evt-mtlist .ogc-bell').forEach(x => x.remove()); return; }
+        document.querySelectorAll('#eventContent tr.eventFleet, #ogc-evt-mtlist tr.ogc-mtrow').forEach(tr => {
             const id = String(tr.id || '').replace(/\D/g, ''); if (!id) return;
             let b = tr.querySelector(':scope > .ogc-bell');
             if (!b) { b = document.createElement('td'); b.className = 'ogc-bell'; b.textContent = '🔔'; b.setAttribute('data-evt', id); tr.appendChild(b); }
@@ -56,9 +56,9 @@ App.EventList = {
         + 'body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.arrivalTime,body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.coordsOrigin,body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.destCoords,body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.coordsOrigin *,body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.destCoords *{font-size:9px!important}'
         + 'body.ogc-evt-mt #eventboxContent tr.ogc-mtgrp{margin-top:0!important}body.ogc-evt-mt #eventboxContent tr.ogc-mtgrp+tr.ogc-mtrow,body.ogc-evt-mt #eventboxContent tr.ogc-mtrow+tr.ogc-mtgrp{border-top:1px solid #05090f}'   // [55.004] bez przerwy między grupami — jak lista gry
         + 'body.ogc-evt-mt #eventboxContent .ogc-mtrow{background:#070c13!important}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td{background-color:rgba(20,31,46,.94)!important}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td:empty{background-color:rgba(20,31,46,.94)!important}'
-        + 'body.ogc-evt-mt #eventboxContent .ogc-mtrow{grid-template-columns:80px 48px 18px 58px minmax(40px,1fr) 52px 14px minmax(40px,1fr) 58px 44px 16px 16px 16px!important;gap:1px;font-size:10px!important}'   // [55.003] mieści się w ramce gry, czcionka 10 px
+        + 'body.ogc-evt-mt #eventboxContent .ogc-mtrow{grid-template-columns:80px 48px 18px 58px minmax(40px,1fr) 52px 14px minmax(40px,1fr) 58px 44px var(--ogc-x,) var(--ogc-b,)!important;gap:1px;font-size:10px!important}'   // [55.003] mieści się w ramce gry, czcionka 10 px
         + 'body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.detailsFleet{justify-content:flex-start!important}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.detailsFleet>span{margin-left:auto;white-space:nowrap}'
-        + 'body.ogc-evt-mt #eventboxContent .ogc-mtrow i.ogc-fig{margin-right:3px}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-dir{grid-column:7;justify-content:center;background-color:transparent;color:rgb(var(--mc));font-weight:700}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-res{grid-column:10;justify-content:flex-end;overflow:hidden;white-space:nowrap;font-size:10.5px}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-rc{grid-column:11;justify-content:center;background-color:transparent}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-fs{grid-column:12;justify-content:center;background-color:transparent}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-sp{grid-column:13;justify-content:center;background-color:transparent;padding:0}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-sp a{display:flex;align-items:center;justify-content:center;width:16px;height:16px;text-decoration:none;color:#8fe9f3;font-size:11px}'
+        + 'body.ogc-evt-mt #eventboxContent .ogc-mtrow i.ogc-fig{margin-right:3px}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-dir{grid-column:7;justify-content:center;background-color:transparent;color:rgb(var(--mc));font-weight:700}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-res{grid-column:10;justify-content:flex-end;overflow:hidden;white-space:nowrap;font-size:10.5px}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-rc{justify-content:center;background-color:transparent}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-fs{justify-content:center;background-color:transparent}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-sp{justify-content:center;background-color:transparent;padding:0}body.ogc-evt-mt #eventboxContent .ogc-mtrow>td.ogc-sp a{display:flex;align-items:center;justify-content:center;width:16px;height:16px;text-decoration:none;color:#8fe9f3;font-size:11px}'
         + 'body.ogc-evt-mt #eventboxContent .ogc-mtrow .ogc-res i{font-style:normal}body.ogc-evt-mt #eventboxContent .ogc-mtrow .ogc-res .sum{color:#f2c14e}body.ogc-evt-mt #eventboxContent .ogc-mtrow .ogc-res .m{color:#c9d3df}body.ogc-evt-mt #eventboxContent .ogc-mtrow .ogc-res .c{color:#7fb4ff}body.ogc-evt-mt #eventboxContent .ogc-mtrow .ogc-res .d{color:#63e0a1}body.ogc-evt-mt #eventboxContent .ogc-mtrow [data-recall],body.ogc-evt-mt #eventboxContent .ogc-mtrow [data-fs]{cursor:pointer;color:#8fe9f3}body.ogc-evt-mt #eventboxContent .ogc-mtrow [data-recall]:hover,body.ogc-evt-mt #eventboxContent .ogc-mtrow [data-fs]:hover{color:#fff}'
         + 'body.ogc-evt-mt #eventboxContent tr.ogc-mtgrp{--mc:130,152,175;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 8px;margin-top:4px;border-left:3px solid rgb(var(--mc));background:linear-gradient(90deg,rgba(var(--mc),.28),#0d1520 70%);cursor:pointer;font-size:10.5px;font-weight:700;letter-spacing:.4px;color:#fff}'
         + 'body.ogc-evt-mt #eventboxContent tr.ogc-mtgrp td{border:0;padding:0;background:none}body.ogc-evt-mt #eventboxContent tr.ogc-mtgrp em{font-style:normal;color:#8298af;font-weight:400}body.ogc-evt-mt #eventboxContent tr.ogc-mtgrp .gl{font-weight:400;color:#8298af;letter-spacing:0}body.ogc-evt-mt #eventboxContent tr.ogc-mtgrp .gl b{color:rgb(var(--mc))}'
@@ -130,6 +130,8 @@ App.EventList = {
         const groups = Object.keys(G).map(k => G[k]).map(g => { g.fl.sort((x, y) => x.arrival - y.arrival); g.first = g.fl[0].arrival; g.last = g.fl[g.fl.length - 1].arrival; return g; }).sort((x, y) => x.first - y.first);
         const hh = n => String(n).padStart(2, '0'), tm = a => { const t = new Date(a * 1000); return hh(t.getHours()) + ':' + hh(t.getMinutes()) + ':' + hh(t.getSeconds()); };
         let h = '';
+        const all = []; groups.forEach(g => { if (!col[g.k]) g.fl.forEach(f => all.push([g, f])); });
+        const hasRc = all.some(a => a[1].recallId && !a[0].ret), hasFs = all.some(a => !a[0].ret && a[1]._expPhase !== 'hold' && a[1].startTime > 0 && a[1].ownFs !== false), hasSp = all.some(a => a[1].pHref);
         groups.forEach(g => {
             const c = !!col[g.k];
             h += '<tr class="ogc-mtgrp" data-mission-type="' + E(g.mt) + '" data-return-flight="' + g.ret + '" data-g="' + E(g.k) + '"><td class="gn">' + (c ? '▸ ' : '▾ ') + E(g.name) + ' <em>(' + g.fl.length + ')</em></td>'
@@ -152,9 +154,9 @@ App.EventList = {
                     + '<td class="ogc-dir"' + tipA + '>' + ((g.ret ? mvR2 : mvT) ? '<i class="ogc-mv" style="' + E(g.ret ? mvR2 : mvT) + '"></i>' : (g.ret ? '←' : '➜')) + '</td>'
                     + '<td class="destFleet" title="' + E(d.n || f.destNameOnly || '') + '">' + (f.dMoon && mn ? '<i class="ogc-fig" style="' + E(mn) + '"></i>' : '') + E(d.n || f.destNameOnly || '') + '</td><td class="destCoords">' + this._gal(d.c || f.coordsOnly || '', f.dHref) + '</td>'
                     + '<td class="ogc-res"' + tipA + '>' + (hasR ? '<i class="sum">' + this._k1((+r.m || 0) + (+r.c || 0) + (+r.d || 0)) + '</i>' : '') + '</td>'
-                    + '<td class="ogc-rc">' + (f.recallId && !g.ret ? '<span data-recall="' + E(f.recallId) + '" title="Zawróć flotę">↩</span>' : '') + '</td>'
-                    + '<td class="ogc-fs">' + (!g.ret && f._expPhase !== 'hold' && f.startTime > 0 && f.ownFs !== false ? '<span data-fs="' + E(f.uid) + '" data-fst="' + (+f.startTime || 0) + '" data-farr="' + (+f.arrival || 0) + '" title="Kalkulator zawrócenia (FS)">⚙</span>' : '') + '</td>'
-                    + '<td class="ogc-sp">' + (f.pHref ? '<a href="' + E(f.pHref) + '" title="Szpieguj">' + (eye ? '<i style="' + E(eye) + ';width:16px;height:16px"></i>' : '👁') + '</a>' : '') + '</td></tr>';
+                    + (hasRc ? '<td class="ogc-rc">' + (f.recallId && !g.ret ? '<span data-recall="' + E(f.recallId) + '" title="Zawróć flotę">↩</span>' : '') + '</td>' : '')
+                    + (hasFs ? '<td class="ogc-fs">' + (!g.ret && f._expPhase !== 'hold' && f.startTime > 0 && f.ownFs !== false ? '<span data-fs="' + E(f.uid) + '" data-fst="' + (+f.startTime || 0) + '" data-farr="' + (+f.arrival || 0) + '" title="Kalkulator zawrócenia (FS)">⚙</span>' : '') + '</td>' : '')
+                    + (hasSp ? '<td class="ogc-sp">' + (f.pHref ? '<a href="' + E(f.pHref) + '" title="Szpieguj">' + (eye ? '<i style="' + E(eye) + ';width:16px;height:16px"></i>' : '👁') + '</a>' : '') + '</td>' : '') + '</tr>';
 
                 { let rd = (App.State.recallTargets || {})[f.uid]; if (typeof rd === 'number') rd = { clickUnix: rd, targetUnix: 0 };
                   const nowS = Math.floor(Date.now() / 1000) + (App.State.serverUnixOffset || 0);
@@ -162,7 +164,7 @@ App.EventList = {
                     + (rd.targetUnix > 0 ? ' <span class="ret">🛬 ' + E(App.Utils.formatDateAndClock(rd.targetUnix)) + '</span>' : '') + ' <span class="x" data-recdel="' + E(f.uid) + '" title="Usuń zawrócenie">✕</span></td></tr>'; }
             });
         });
-        return '<table class="ogc-mttable"><tbody>' + h + '</tbody></table>';
+        return '<table class="ogc-mttable" style="--ogc-x:' + [hasRc, hasFs, hasSp].filter(Boolean).map(() => '16px').join(' ') + '"><tbody>' + h + '</tbody></table>';
     },
     renderMT: function(hold) {
 
