@@ -228,15 +228,34 @@ App.EventList = {
     },
     setup: function() {
         try {
-            document.addEventListener('click', e => this.onClick(e), true);
             const go = () => { try { this.apply(); this.applyView(); } catch (e) { App.Logger.error('EventList.apply', e); } };
             go(); const box = document.getElementById('eventboxContent');
             const goD = App.Utils.debounce ? App.Utils.debounce(go, 150) : go;
             let observed = null, observer = null;
-            const watch = b => { if (b === observed) return; if (observer) observer.disconnect(); observed = b; observer = null; if (!b) return;
+            // Gra może odsłonić gotową tabelę dopiero po zakończeniu obsługi kliknięcia.
+            const opening = new ResizeObserver(entries => {
+                if (entries.some(entry => entry.target === observed && entry.contentRect.width > 0)
+                    && !observed.querySelector('#ogc-evt-mtlist > *') && this.on() && this.view() === 'mt') go();
+            });
+            const watch = b => {
+                if (b === observed) return;
+                opening.disconnect();
+                if (observer) observer.disconnect();
+                observed = b;
+                observer = null;
+                if (!b) return;
+                opening.observe(b);
                 observer = new MutationObserver(muts => { if (muts.some(m => { const t = m.target && m.target.nodeType === 1 ? m.target : m.target && m.target.parentElement; return !(t && t.closest && t.closest('#ogc-evt-mtlist, #ogc-evt-tabs, .countDown, .ogc-bell')); })) goD(); });
                 observer.observe(b, { childList: true, subtree: true }); };
             if (box) watch(box);
+            document.addEventListener('click', e => {
+                if (e.target.closest?.('#js_eventDetailsClosed, #eventboxFilled') && !e.target.closest('#js_eventDetailsOpen')) {
+                    requestAnimationFrame(() => {
+                        watch(document.getElementById('eventboxContent'));
+                        go();
+                    });
+                } else this.onClick(e);
+            }, true);
             namedInterval('EventList.tick', () => { try { this.tick(); if (!document.hidden) { const b = document.getElementById('eventboxContent'); if (b !== observed) { watch(b); go(); } else this.applyView(); } } catch (e) { App.Logger.error('EventList.tick', e); } }, 1000);
         } catch (e) { App.Logger.error('EventList.setup', e); }
     }
