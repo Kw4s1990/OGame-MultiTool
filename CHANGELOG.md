@@ -1,5 +1,11 @@
 # Changelog
 
+## 55.330 – Tabelka kosztów: wszystkie zakładki z budową
+- Stopka tabelki w trybie kompaktowym zawsze się zawija (chipy czasu / energii / „kiedy stać” nie wystają poza wąski panel, np. obok „Wystartuj z AM” w Formie życia).
+- Nowy, najciaśniejszy stopień `cmp3` dla bardzo niskiego okna szczegółów.
+- Linie gry nad tabelką (Czas badania / Populacja / Przeprowadzenie możliwe za, `ul` bez klasy `narrow`) są ukrywane, bo czas i „kiedy stać” są w stopce; w Badaniach form życia panel mieści się dzięki temu w zwykłym trybie.
+- Sprawdzone na żywo: Surowce, Forma życia (budynki i badania), Stacja, Badania, Stocznia, Obrona. Testy regresji rozszerzone (`regress-costpanel-building.mjs`).
+
 ## 55.329 – Tabelka kosztów: nagłówki i stopka
 - Nagłówki tabelki: pierwsza kolumna = poziom aktualny (przy budowie: poziom w budowie), druga = „aktualny → następny” (np. „15 | 15 → 16”, w budowie „16 | 16 → 17”). Przy strzałce „<” pierwsza kolumna pokazuje wybrany niższy poziom.
 - Stopka z ostrzeżeniem „magazyn za mały” w trybie kompaktowym zawija się do drugiego rzędu w panelu zamiast wystawać pod przycisk „Ulepsz”.
