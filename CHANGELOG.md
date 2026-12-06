@@ -1,5 +1,11 @@
 # Changelog
 
+## 55.328 – Tabelka kosztów: budynek w budowie
+- Tabelka kosztów rozpoznaje budynek w budowie (kafelek `data-status="active"` i `.targetlevel` równy poziomowi bieżącemu): pokazuje bieżący poziom i następny po nim (np. „16 → 17”, koszty dla 17) oraz znacznik „w budowie”. Gra sama podaje poziom po budowie w szczegółach, więc liczenie poziomów bez zmian.
+- Strzałka „<” w panelu pokazuje koszty niższych poziomów wstecz (ile kosztowały): lewy kafelek = koszt tego poziomu, kolumna „→” = 0 z ✓, w stopce „poniesione koszty”. Wcześniej strzałka kończyła się na następnym poziomie.
+- Stopka tabelki (czas, „kiedy stać”) nie jest zasłaniana przez blok opisu pod szczegółami: panel przechodzi w tryb kompaktowy, gdy opis zaczyna się wyżej niż dół panelu.
+- Test regresji `tests/browser/regress-costpanel-building.mjs` na zanonimizowanym fragmencie prawdziwej strony Instalacje (`fixture-costpanel-building.mjs`).
+
 ## 55.327 – Usunięty moduł Anomalie; wariant dla Greasy Fork
 - Usunięto moduł Anomalie (`src/features/anom.js`) wraz ze wszystkimi punktami zaczepienia: przycisk w pasku, kafelek pulpitu, okno przypinane, nazwy anomalii na mapie planet, ustawienia publikowane dla rozszerzenia. Klucze `ogc_anom_*` w localStorage zostają nieużywane (nic ich nie czyta).
 - Nowy tryb `npm run build:greasyfork` (`tools/greasyfork.mjs`): ten sam kod bez komentarzy i zbędnych białych znaków, bez zmiany nazw i logiki, zapisany do `dist/OGame-MultiTool.greasyfork.user.js`. Pełne źródło przekraczało limit Greasy Fork (2 097 152 znaków), wariant ma ok. 1,58 mln. Build kończy się błędem, jeśli limit zostanie przekroczony. Nagłówek `==UserScript==` (w tym adresy aktualizacji Greasy Fork) bez zmian.
