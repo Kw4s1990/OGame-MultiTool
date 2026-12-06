@@ -1,5 +1,9 @@
 # Changelog
 
+## 55.336 – Panel planet: podświetlenie aktywnej planety i księżyca
+- Panel planet: aktywna planeta i aktywny księżyc mają subtelne, niezależne podświetlenie (niebieskie dla planety, zielone dla księżyca) z delikatną pulsacją; układ bez zmian, uwzględnia tryb kompaktowy, „ograniczenie ruchu” i focus klawiatury.
+- Nowy test regresji: pp-active-glow.
+
 ## 55.335 – Panel planet: strzałki powrotu
 - Panel planet: strzałka „wraca” stoi przy planecie macierzystej (do której flota wraca), a nie przy ciele, z którego wraca — jak w OGLight. Wiersz powrotu w grze ma origin = planeta macierzysta, dest = ciało, z którego flota wraca.
 - Strzałka powrotu to ta sama strzałka co wychodząca, tylko odbita poziomo (kolor wg misji); dymek: „wraca na [planeta]”.
