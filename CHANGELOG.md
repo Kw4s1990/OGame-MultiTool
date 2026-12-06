@@ -1,5 +1,17 @@
 # Changelog
 
+## 55.332 – Poprawki ze zgłoszeń z Discorda: skróty floty, cele, panel planet, karta gracza
+- Skrót „P” (flota z ostatniego wysłania) zapamiętuje i ustawia także prędkość floty: wciśnięty na kroku 1 ustawia ją po „Dalej” na kroku 2.
+- Skrót „Q” (tyle DT, by zabrać wszystkie surowce) liczy z uwzględnieniem limitera, a po „Dalej” ładuje do ładunku wszystkie surowce ponad limit (wcześniej wysyłał puste DT). Wciśnięty na kroku 2 ładuje od razu.
+- Panel planet: po wysyłce floty od deuteru odejmowane jest też zużyte paliwo (wcześniej tylko ładunek, więc planeta i księżyc pokazywały nieistniejący deuter).
+- Zwrot inwestycji: dodanie celu („🎯 cel”) nie przewija już listy na górę; ponowne kliknięcie „✔ cel” usuwa cel.
+- Karta planety w Celach: przy kilku celach lista z polami wyboru — odznaczony cel nie liczy się do braków, „Wyślij braki” i „Wyślij całość” (wybór zapamiętany w „ogc_gp_skip”).
+- Ikonka 🎯 na liście planet otwiera małe okienko „Wyślij braki / Wyślij całość” zamiast przewijać główne okno do celu (link „pokaż w Celach” zachowuje stare działanie).
+- Flota, krok 1: pole DT robi się czerwone, gdy zaznaczone statki nie uniosą wszystkich surowców z planety (po limiterze), jak w OGLight.
+- Telefon: dolny pasek skrótów skaluje się odwrotnie do pomniejszenia strony (iOS Safari), więc przyciski zostają palcowalne.
+- Galaktyka: karta gracza ma przycisk 📌 — przypięta nie znika po zjechaniu myszą i da się ją przesuwać.
+- Nowe testy regresji: fleetkeys, sentfuel, goal-scroll, goal-toggle, goal-pick, goal-popup, dtwarn, keybar-zoom, galcard-pin.
+
 ## 55.331 – Szybsze otwieranie listy lotów
 - Lista MT wyświetla loty od razu po otwarciu panelu Zdarzenia, także po odświeżeniu i zmianie zakładki.
 
