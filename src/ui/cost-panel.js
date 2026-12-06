@@ -16,7 +16,10 @@ App.CostPanel = {
         return out;
     },
     _amount: function() { const i = document.querySelector('#technologydetails #build_amount, #technologydetails input[name="amount"], #build_amount'); const v = i ? parseInt(String(i.value).replace(/\D/g, ''), 10) : 0; return v > 0 ? v : 1; },
-    css: '#technologydetails .information:has(#ogc-cp) .costs,#technologydetails .information:has(#ogc-cp) ul.narrow,#technologydetails .information:has(#ogc-cp) > ul:not(.ipiHintable):has(> li.build_duration){display:none!important}'
+    _nat: function(on) {   // [55.334] ukrycie natywnych kosztów/czasu klasą (bez :has — starsze przeglądarki nie znają :has i natywny tekst nakładał się na tabelkę)
+        try { document.querySelectorAll('#technologydetails .ogc-nat').forEach(e => { if (!on) e.classList.remove('ogc-nat'); }); if (!on) return; const inf = document.querySelector('#technologydetails .information'); if (!inf) return; const L = []; inf.querySelectorAll('.costs, ul.narrow').forEach(e => L.push(e)); const d = inf.querySelector('li.build_duration'); if (d && d.parentElement && d.parentElement !== inf && !d.parentElement.classList.contains('ipiHintable')) L.push(d.parentElement); L.forEach(e => e.classList.add('ogc-nat')); } catch (_) { /* tylko wygląd */ }
+    },
+    css: '#technologydetails .ogc-nat{display:none!important}#technologydetails .information:has(#ogc-cp) .costs,#technologydetails .information:has(#ogc-cp) ul.narrow,#technologydetails .information:has(#ogc-cp) > ul:not(.ipiHintable):has(> li.build_duration){display:none!important}'
         + '#technologydetails .ogc-act{position:absolute;z-index:5;left:6px;bottom:5px;width:176px;box-sizing:border-box;padding:5px 6px;border-radius:16px;background:linear-gradient(#293746,#212a36 8px,#171c24);display:flex;justify-content:space-evenly;align-items:center;gap:4px;box-shadow:0 0 10px #000}#technologydetails .ogc-act i{flex:1;height:20px;display:flex;align-items:center;justify-content:center;color:#ccc;cursor:pointer}#technologydetails .ogc-act i:hover{color:#fff}#technologydetails .ogc-act i.off{opacity:.3;cursor:default}#technologydetails .ogc-act i.on{color:#ff9f5a}#technologydetails .ogc-act svg{width:17px;height:17px}#ogc-cp .c.ok svg{display:block}#ogc-cp{box-sizing:border-box;width:262px;max-width:100%;margin:2px 0 0;padding:4px 5px;border-radius:6px;background:linear-gradient(#0f1826,#0a111c);border:1px solid #1d3552;color:#dce9f6;font:11px Arial,sans-serif}'
         + '#ogc-cp.ov{position:absolute;box-sizing:border-box;margin:0;z-index:1000;box-shadow:0 5px 14px rgba(0,0,0,.55)}'
         + '#ogc-cp .h,#ogc-cp .r{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));gap:2px;align-items:center}'
@@ -61,7 +64,7 @@ App.CostPanel = {
         try {
             const box = document.querySelector('#technologydetails .costs'); let el = document.getElementById('ogc-cp');
             const wr = document.getElementById('technologydetails_wrapper'), ov = false;
-            if (!this.on() || !box || document.querySelector('#technologydetails .ogl_costsWrapper, #technologydetails .ogl_actions')) { if (el) el.remove(); const ab = document.querySelector('#technologydetails .ogc-act'); if (ab) ab.remove(); return; }
+            if (!this.on() || !box || document.querySelector('#technologydetails .ogl_costsWrapper, #technologydetails .ogl_actions')) { if (el) el.remove(); this._nat(false); const ab = document.querySelector('#technologydetails .ogc-act'); if (ab) ab.remove(); return; }
             const items = [], amt = this._amount(); box.querySelectorAll('ul li.resource').forEach(li => { const k = ['metal', 'crystal', 'deuterium'].find(x => li.classList.contains(x)); if (!k) return; const v = parseFloat(li.getAttribute('data-value')); if (isFinite(v)) items.push({ k: k, v: v * amt }); });
             if (!items.length) { if (el) el.remove(); return; }
             if (!document.getElementById('ogc-cp-css')) { const st = document.createElement('style'); st.id = 'ogc-cp-css'; st.textContent = this.css; (document.head || document.documentElement).appendChild(st); }
@@ -90,7 +93,7 @@ App.CostPanel = {
             h += '<div class="f">' + (bldg && off === 0 ? '<span class="bld" title="Ten poziom jest właśnie w budowie">w budowie</span>' : '') + (dur && !back ? '<span title="Czas budowy' + (off > 0 ? ' poziomu ' + T : '') + '">' + SV.time + dur + '</span>' : '') + (en ? '<span class="' + (/^[-−]/.test(en) ? 'm' : 'g') + '" title="Zmiana zapotrzebowania na energię">' + SV.bolt + en + '</span>' : '') + (back ? '' : '<span class="' + (msuMiss > 0 ? '' : 'g') + '" title="' + (msuMiss > 0 ? 'Brakuje ' + this._f(msuMiss) + ' MSU — czas uzbierania z produkcji tej planety' : 'Surowców wystarczy') + '">' + SV.clock + until + '</span>') + (back ? '<span title="Tyle kosztował ten poziom (już poniesione)">poniesione koszty</span>' : '') + (small.length ? '<span class="w">⚠ magazyn za mały: ' + small.join(', ') + '</span>' : '') + '</div>';
             this._cur = { id: tid, key: key, to: +to, T: T, off: off, amt: amt, units: units, lvlSel: lvlSel };
             if (!el) { el = document.createElement('div'); el.id = 'ogc-cp'; el.addEventListener('click', ev => { const c = ev.target.closest && ev.target.closest('.c.miss[data-copy]'); if (c) { ev.preventDefault(); ev.stopPropagation(); this.copy(c.getAttribute('data-copy')); } }); }   // [55.242] klik w brak = kopiuje brakującą ilość do schowka
-            { const host = box.parentElement || box; if (el.parentNode !== host || el.nextElementSibling !== box) host.insertBefore(el, box); }
+            { const host = box.parentElement || box; if (el.parentNode !== host || el.nextElementSibling !== box) host.insertBefore(el, box); } this._nat(true);
             if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
             this.fit(el); this.bar();
         } catch (e) { App.Logger.error('CostPanel.render', e); }

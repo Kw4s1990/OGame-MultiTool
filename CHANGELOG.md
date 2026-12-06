@@ -8,7 +8,8 @@
 - Zużycie paliwa przez ekspedycje liczone jak w OGLight (odliczane od deuteru, opcja „ignoruj zużycie paliwa”), plus opcje „ignoruj utracone statki” i przelicznik statków.
 - Nowe ustawienia ekspedycji z OGLight: wartość ekspedycji (ładowność), losowy system (±N układów), dozwolone największe statki (eskorta), domyślny statek i domyślna misja na stronie floty.
 - Panel planet: tryb kompaktowy (ustawienia → Interfejs): wiersze 32 px zamiast 50 px, surowce w jednej linii — 17 planet mieści się bez przewijania.
-- Nowe testy regresji: expe-ogl, pp-gear, cfg-ogl, exp-opts, pp-compact.
+- Tabelka kosztów w oknie budowy: natywne koszty i czas są chowane klasą, a nie tylko selektorem :has — w przeglądarkach bez :has natywny tekst nakładał się na tabelkę.
+- Nowe testy regresji: expe-ogl, pp-gear, cfg-ogl, exp-opts, pp-compact, cost-nat.
 
 ## 55.333 – Poprawki ze zgłoszeń: limit statków, lista MT, koszty, ranking
 - Skrót „P” respektuje limit statków: przy limicie 2200 z 12804 DT zaznacza 10604 (wcześniej brał wszystkie), z komunikatem o skróceniu.
